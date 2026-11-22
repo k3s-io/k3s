@@ -38,6 +38,7 @@ var _ = DescribeTableSubtree("Verify snapshots and cluster restores work", func(
 	Describe("cluster snapshot and restore workflow", Ordered, func() {
 		var config *docker.TestConfig
 		var snapshotname string
+		var resourceVersion string
 		var failed bool
 		s3MockName := fmt.Sprintf("s3mock-%d", GinkgoParallelProcess())
 		s3MockPort := 9090 + GinkgoParallelProcess()
@@ -113,6 +114,13 @@ var _ = DescribeTableSubtree("Verify snapshots and cluster restores work", func(
 				}, "240s", "5s").Should(Succeed())
 			})
 
+			It("Records a resource version from after the snapshot", func() {
+				var err error
+				resourceVersion, err = tests.RunCommand("kubectl get --raw '/api/v1/pods?limit=1' | jq -j .metadata.resourceVersion")
+				Expect(err).NotTo(HaveOccurred())
+				Expect(resourceVersion).NotTo(BeEmpty())
+			})
+
 		})
 
 		Context("Cluster restores from snapshot", func() {
@@ -144,6 +152,15 @@ var _ = DescribeTableSubtree("Verify snapshots and cluster restores work", func(
 				cmd = "systemctl start k3s"
 				Expect(config.Servers[0].RunCmdOnNode(cmd)).Error().NotTo(HaveOccurred())
 
+			})
+
+			It("Checks that the resource version from before the restore has expired", func() {
+				cmd := fmt.Sprintf("kubectl get --raw '/api/v1/pods?resourceVersion=%s&resourceVersionMatch=Exact'", resourceVersion)
+				Eventually(func(g Gomega) {
+					res, err := tests.RunCommand(cmd)
+					g.Expect(err).To(HaveOccurred(), "list at resource version %s from before the restore succeeded", resourceVersion)
+					g.Expect(res).To(ContainSubstring("(Expired)"))
+				}, "240s", "5s").Should(Succeed())
 			})
 
 			It("Checks that other servers are not ready", func() {

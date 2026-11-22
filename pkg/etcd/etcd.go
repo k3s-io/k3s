@@ -77,6 +77,10 @@ const (
 
 	maxBackupRetention = 5
 
+	// Bump and compact the restored revision so clients holding an older resource version relist.
+	// ref: https://etcd.io/docs/v3.7/op-guide/recovery/#restoring-with-revision-bump
+	restoreRevisionBump = 1000000000
+
 	etcdStatusType = v1.NodeConditionType("EtcdIsVoter")
 
 	StatusUnjoined  MemberStatus = "unjoined"
@@ -1545,6 +1549,8 @@ func (e *ETCD) Restore(ctx context.Context) error {
 		OutputWALDir:   walDir(e.config),
 		PeerURLs:       []string{e.peerURL()},
 		InitialCluster: e.name + "=" + e.peerURL(),
+		RevisionBump:   restoreRevisionBump,
+		MarkCompacted:  true,
 	})
 }
 
