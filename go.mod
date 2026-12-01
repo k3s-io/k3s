@@ -89,7 +89,7 @@ require (
 	github.com/flannel-io/flannel v0.28.11
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/go-logr/logr v1.4.4
-	github.com/go-test/deep v1.0.7
+	github.com/go-test/deep v1.1.2
 	github.com/google/cadvisor v0.53.0
 	github.com/google/go-containerregistry v0.20.2
 	github.com/google/renameio/v2 v2.0.2
