@@ -2,15 +2,12 @@
 
 package flannel
 
-import "os"
+import "github.com/k3s-io/k3s/pkg/version"
 
-func init() {
-	if _, ok := os.LookupEnv(vxlanVniEnv); !ok {
-		os.Setenv(vxlanVniEnv, "4096")
-	}
-	if _, ok := os.LookupEnv(vxlanPortEnv); !ok {
-		os.Setenv(vxlanPortEnv, "4789")
-	}
+var configDefaults = map[string]string{
+	version.ProgramUpper + "_FLANNEL_VXLAN_VNI":            "4096",
+	version.ProgramUpper + "_FLANNEL_VXLAN_PORT":           "4789",
+	version.ProgramUpper + "_FLANNEL_VXLAN_DIRECT_ROUTING": "false",
 }
 
 const (
