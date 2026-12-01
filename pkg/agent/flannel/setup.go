@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"regexp"
 	goruntime "runtime"
 	"strings"
 	"sync"
@@ -57,16 +58,24 @@ const (
 	vxlanBackend = `{
 		"Type": "vxlan",
 		"VNI": %VXLAN_VNI%,
-		"Port": %VXLAN_PORT%
+		"Port": %VXLAN_PORT%,
+		"DirectRouting": %VXLAN_DIRECT_ROUTING%
 	}`
 
 	emptyIPv6Network = "::/0"
 )
 
 var (
-	vxlanPortEnv = version.ProgramUpper + "_FLANNEL_VXLAN_PORT"
-	vxlanVniEnv  = version.ProgramUpper + "_FLANNEL_VXLAN_VNI"
+	templateRE = regexp.MustCompile(`%[A-Z_]+%`)
 )
+
+func init() {
+	for k, v := range configDefaults {
+		if _, ok := os.LookupEnv(k); !ok {
+			os.Setenv(k, v)
+		}
+	}
+}
 
 type netMode int
 
@@ -334,6 +343,8 @@ func syncAnnotations(ctx context.Context, nodeConfig *config.Node, coreClient ku
 }
 
 func renderVXLAN() string {
-	backend := strings.ReplaceAll(vxlanBackend, "%VXLAN_VNI%", os.Getenv(vxlanVniEnv))
-	return strings.ReplaceAll(backend, "%VXLAN_PORT%", os.Getenv(vxlanPortEnv))
+	return templateRE.ReplaceAllStringFunc(vxlanBackend, func(key string) string {
+		key = strings.Trim(key, "%")
+		return os.Getenv(version.ProgramUpper + "_FLANNEL_" + key)
+	})
 }
