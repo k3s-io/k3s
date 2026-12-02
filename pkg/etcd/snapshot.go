@@ -412,8 +412,7 @@ func (e *ETCD) snapshot(ctx context.Context) (_ *managed.SnapshotResult, rerr er
 }
 
 // listLocalSnapshots provides a list of the currently stored
-// snapshots on disk along with their relevant
-// metadata.
+// snapshots on disk along with their relevant metadata.
 func (e *ETCD) listLocalSnapshots() (map[string]snapshot.File, error) {
 	nodeName := os.Getenv("NODE_NAME")
 	snapshots := make(map[string]snapshot.File)
@@ -425,6 +424,11 @@ func (e *ETCD) listLocalSnapshots() (map[string]snapshot.File, error) {
 	if err := filepath.Walk(snapshotDir, func(path string, file os.FileInfo, err error) error {
 		if err != nil || file.IsDir() {
 			return err
+		}
+
+		// ignore part files from interrupted snapshot saves.
+		if strings.HasSuffix(file.Name(), ".part") {
+			return nil
 		}
 
 		basename, compressed := strings.CutSuffix(file.Name(), snapshot.CompressedExtension)
@@ -934,6 +938,7 @@ func (e *ETCD) setSnapshotFunction(ctx context.Context) {
 
 // snapshotRetention iterates through the snapshots and removes the oldest
 // leaving the desired number of snapshots. Returns a list of pruned snapshot names.
+// Any stale .part files are ignored, and cleaned up if they are more than 5 minutes old.
 func snapshotRetention(retention int, snapshotPrefix string, snapshotDir string) ([]string, error) {
 	if retention < 1 {
 		return nil, nil
@@ -945,6 +950,16 @@ func snapshotRetention(retention int, snapshotPrefix string, snapshotDir string)
 	if err := filepath.Walk(snapshotDir, func(path string, info os.FileInfo, err error) error {
 		if info.IsDir() || err != nil {
 			return err
+		}
+		// clean up part files from interrupted snapshot saves.
+		// the part file is ignored even if it cannot be deleted.
+		if strings.HasSuffix(info.Name(), ".part") {
+			if time.Since(info.ModTime()) > time.Minute*5 {
+				if err := os.Remove(path); err != nil {
+					logrus.Warnf("Failed to clean up stale snapshot temp file at %s: %v", path, err)
+				}
+			}
+			return nil
 		}
 		if strings.HasPrefix(info.Name(), snapshotPrefix) {
 			basename, compressed := strings.CutSuffix(info.Name(), snapshot.CompressedExtension)
