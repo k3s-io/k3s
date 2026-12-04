@@ -621,6 +621,7 @@ var ServerFlags = []cli.Flag{
 	FlannelIfaceFlag,
 	FlannelConfFlag,
 	FlannelCniConfFileFlag,
+	APIServerLBPolicyFlag,
 	VPNAuth,
 	VPNAuthFile,
 	ExtraKubeletArgs,
