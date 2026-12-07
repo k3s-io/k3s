@@ -4,7 +4,9 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/k3s-io/k3s/pkg/util"
@@ -119,8 +121,11 @@ func (p *Passwd) Write(passwdFile string) error {
 		return nil
 	}
 
-	var records [][]string
-	for name, e := range p.names {
+	// sort records by name to ensure that the password file is written in a deterministic order
+	names := slices.Sorted(maps.Keys(p.names))
+	records := make([][]string, 0, len(names))
+	for _, name := range names {
+		e := p.names[name]
 		records = append(records, []string{
 			e.pass,
 			name,
