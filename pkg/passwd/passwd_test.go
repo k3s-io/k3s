@@ -1,6 +1,7 @@
 package passwd
 
 import (
+	"bytes"
 	"encoding/hex"
 	"os"
 	"path/filepath"
@@ -343,6 +344,73 @@ func Test_UnitPasswd_Write(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// Test_UnitPasswd_WriteIsDeterministic checks that writing the same users
+// always produces the same file. The file is compared against the copy held in
+// the datastore on startup, and a mismatch on a file that is newer than the
+// datastore aborts the server. Go randomizes map iteration order, so a write
+// that walks the map without sorting emits the same users in a different order
+// each time and the file no longer matches the datastore copy.
+func Test_UnitPasswd_WriteIsDeterministic(t *testing.T) {
+	p := &Passwd{
+		changed: true,
+		names: map[string]entry{
+			"server":  {pass: "server-pass", role: "k3s:server"},
+			"node":    {pass: "node-pass", role: "k3s:agent"},
+			"agent":   {pass: "agent-pass", role: "k3s:agent"},
+			"client":  {pass: "client-pass", role: "k3s:agent"},
+			"backend": {pass: "backend-pass", role: "k3s:server"},
+		},
+	}
+
+	dir := t.TempDir()
+	var first []byte
+	for i := range 10 {
+		passwdFile := filepath.Join(dir, "passwd")
+		if err := p.Write(passwdFile); err != nil {
+			t.Fatalf("Write() error = %v", err)
+		}
+		got, err := os.ReadFile(passwdFile)
+		if err != nil {
+			t.Fatalf("ReadFile() error = %v", err)
+		}
+		if i == 0 {
+			first = got
+			continue
+		}
+		if !bytes.Equal(got, first) {
+			t.Fatalf("Write() produced different content on write %d:\nfirst:  %q\nlater:  %q", i+1, first, got)
+		}
+	}
+}
+
+// Test_UnitPasswd_WriteSortsUsers checks that the users are written in a
+// stable order, so that the file on disk can be compared byte for byte with
+// the copy stored in the datastore.
+func Test_UnitPasswd_WriteSortsUsers(t *testing.T) {
+	p := &Passwd{
+		changed: true,
+		names: map[string]entry{
+			"charlie": {pass: "charlie-pass", role: "agent"},
+			"alice":   {pass: "alice-pass", role: "admin"},
+			"bob":     {pass: "bob-pass", role: "server"},
+		},
+	}
+
+	passwdFile := filepath.Join(t.TempDir(), "passwd")
+	if err := p.Write(passwdFile); err != nil {
+		t.Fatalf("Write() error = %v", err)
+	}
+	got, err := os.ReadFile(passwdFile)
+	if err != nil {
+		t.Fatalf("ReadFile() error = %v", err)
+	}
+
+	want := "alice-pass,alice,alice,admin\nbob-pass,bob,bob,server\ncharlie-pass,charlie,charlie,agent\n"
+	if string(got) != want {
+		t.Errorf("Write() content =\n%q\nwant\n%q", got, want)
 	}
 }
 
