@@ -18,6 +18,7 @@ type Agent struct {
 	DisableServiceLB         bool
 	ETCDAgent                bool
 	LBServerPort             int
+	APIServerLBPolicy        string
 	ResolvConf               string
 	DataDir                  string
 	BindAddress              string
@@ -237,6 +238,12 @@ var (
 		Usage:       "(agent/networking) (experimental) Disable the agent's client-side load-balancer and connect directly to the configured server address",
 		Destination: &AgentConfig.DisableLoadBalancer,
 	}
+	APIServerLBPolicyFlag = &cli.StringFlag{
+		Name:        "apiserver-lb-policy",
+		Usage:       "(agent/networking) How the agent load-balancer selects a server for each new apiserver connection. Also applies to supervisor connections if the supervisor and apiserver share a port.",
+		Destination: &AgentConfig.APIServerLBPolicy,
+		Value:       "first",
+	}
 	DisableDefaultRegistryEndpointFlag = &cli.BoolFlag{
 		Name:        "disable-default-registry-endpoint",
 		Usage:       "(agent/containerd) Disables containerd's fallback default registry endpoint when a mirror is configured for that registry",
@@ -323,6 +330,7 @@ func NewAgentCommand(action func(ctx *cli.Context) error) *cli.Command {
 			FlannelIfaceFlag,
 			FlannelConfFlag,
 			FlannelCniConfFileFlag,
+			APIServerLBPolicyFlag,
 			ExtraKubeletArgs,
 			ExtraKubeProxyArgs,
 			// Experimental flags
