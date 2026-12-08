@@ -16,7 +16,7 @@ replace (
 	github.com/golang/protobuf => github.com/golang/protobuf v1.5.4
 	github.com/google/cadvisor => github.com/k3s-io/cadvisor v0.52.1
 	github.com/googleapis/gax-go/v2 => github.com/googleapis/gax-go/v2 v2.12.0
-	github.com/opencontainers/runc => github.com/opencontainers/runc v1.5.3
+	github.com/opencontainers/runc => github.com/opencontainers/runc v1.6.0
 	github.com/opencontainers/selinux => github.com/opencontainers/selinux v1.15.1
 	github.com/prometheus/client_golang => github.com/prometheus/client_golang v1.23.2
 	github.com/prometheus/common => github.com/prometheus/common v0.66.1
@@ -31,7 +31,7 @@ replace (
 	go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful => go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful v0.44.0
 	golang.org/x/crypto => golang.org/x/crypto v0.47.0
 	golang.org/x/net => golang.org/x/net v0.60.0
-	golang.org/x/sys => golang.org/x/sys v0.40.0
+	golang.org/x/sys => golang.org/x/sys v0.50.0
 	google.golang.org/genproto => google.golang.org/genproto v0.0.0-20230525234035-dd9d682886f9
 	google.golang.org/grpc => google.golang.org/grpc v1.83.2
 	k8s.io/api => github.com/k3s-io/kubernetes/staging/src/k8s.io/api v1.35.12-k3s1
