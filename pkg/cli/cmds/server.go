@@ -118,7 +118,7 @@ type Server struct {
 	EtcdS3Insecure           bool
 	ServiceLBNamespace       string
 
-	RejectDuplicateNodeAddresses bool
+	NodeRegistrationRestrictions cli.StringSlice
 }
 
 var (
@@ -281,10 +281,10 @@ var ServerFlags = []cli.Flag{
 		Destination: &ServerConfig.ServiceLBNamespace,
 		Value:       "kube-system",
 	},
-	&cli.BoolFlag{
-		Name:        "reject-duplicate-node-addresses",
-		Usage:       "(networking) Refuse to sign kubelet serving certificates for, and to set node addresses on, nodes whose IPs already belong to another node. Not compatible with --with-node-id",
-		Destination: &ServerConfig.RejectDuplicateNodeAddresses,
+	&cli.StringSliceFlag{
+		Name:        "node-registration-restrictions",
+		Usage:       "(networking) Enforce restrictions on node registration (valid values: zero or more of 'duplicate-address', 'all')",
+		Destination: &ServerConfig.NodeRegistrationRestrictions,
 	},
 	&cli.StringFlag{
 		Name:        "write-kubeconfig",
