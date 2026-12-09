@@ -8,13 +8,13 @@ Accepted
 
 ## Context
 
-Since the feature for embedded registry, the users appeared with a question about having to manually import images, specially in edge environments.
+Since the feature for embedded registry, the users appeared with a question about having to manually import images, especially in edge environments.
 
-As a result, there is a need for a folder who can handle this action, where every image there will be watched by a controller for changes or new images, this new images or new changes will be added to the containerd image store.
+As a result, there is a need for a folder that can handle this action, where every image there will be watched by a controller for changes or new images; these new images or new changes will be added to the containerd image store.
 
-The controller will watch the agent/images folder that is the default folder for the images, as the first iteration about the controller he will mainly work with the default image folder, but in the future we can set to watch more folders.
+The controller will watch the agent/images folder that is the default folder for the images. As the first iteration of the controller, it will mainly work with the default image folder, but in the future we can set it to watch more folders.
 
-The main idea for the controller is to create a map for the file infos maintaining the state for the files, with that we can see if a file was modified and if the size changed.
+The main idea for the controller is to create a map for the file info maintaining the state for the files; with that we can see if a file was modified and if the size changed.
 
 ### Map to handle the state from the files
 
@@ -26,19 +26,19 @@ This map will have the entire filepath of the file in the `key` value, since we 
 
 ### Why use fsnotify
 
-With this library we can easily use for any linux distros without the need to port for a specify distro and can also run in windows.
+With this library we can easily use it on any Linux distro without the need to port for a specific distro, and it can also run on Windows.
 
-The main idea for the watch will be taking care of the last time that was modified the image file.
+The main idea for the watch will be taking care of the last time that the image file was modified.
 
 fsnotify has a great toolset for handling changes in files, since the code will have a channel to receive events such as CREATE, RENAME, REMOVE and WRITE.
 
 ### How the controller will work with the events
 
-When the controller receive a event saying that a file was created, he will add to the map and import the images if the event that he has received is not a directory and then import the image.
+When the controller receives an event saying that a file was created, it will add it to the map and import the image if the event that it has received is not a directory.
 
-When the controller receive a event saying that a file was written, he will verify if the file has the size changed and if the file has the time modified based on the time and size from the state.
+When the controller receives an event saying that a file was written, it will verify if the file has the size changed and if the file has the time modified based on the time and size from the state.
 
-When the controller receive a event saying that a file was renamed, or removed, he will delete this file from the state. when a file is renamed, it is created a new file with the same infos but with a the new name, so the watcher will sent for the controller a event saying that a file was created.
+When the controller receives an event saying that a file was renamed, or removed, it will delete this file from the state. When a file is renamed, it creates a new file with the same information but with the new name, so the watcher will send to the controller an event saying that a file was created.
 
 ## Decision
 
@@ -48,7 +48,7 @@ When the controller receive a event saying that a file was renamed, or removed, 
 
 Good:
 - Better use of embedded containerd image store.
-- Fsnotify it's a indirect dependency that upstream uses
+- Fsnotify is an indirect dependency that upstream uses
 
 Bad:
 - The need for another dependency
