@@ -64,19 +64,19 @@ if [ -z "$VERSION_KUBE_ROUTER" ]; then
     VERSION_KUBE_ROUTER="v0.0.0"
 fi
 
-VERSION_ROOT="v0.15.4"
+VERSION_ROOT="v0.15.5"
 case ${ARCH} in
     amd64)
-      K3S_ROOT_SHA256=658581f9dba924b24dcca14fcbb7237d69c9d3cd56995558d56efcd522263ea9
+      K3S_ROOT_SHA256=062c0dcb8d9cbdac1fbb6f89decf9694f94135156d08c168d9f149dd2ef56f0b
     ;;
     arm)
-      K3S_ROOT_SHA256=2a09ec8b4ab7a7fd41f9caa0b04a15cc631c2682f27f6f3605a77684717f3ac4
+      K3S_ROOT_SHA256=f15c67368f57411b142edf15835266ce2f06b43a6a05338470b6789e1a46c84f
     ;;
     arm64)
-      K3S_ROOT_SHA256=80b65fd619c8534a5cfe09310217a588e7cbb43f2f95b5f3dedcf2b39495dafc
+      K3S_ROOT_SHA256=ab365e7905edd42563ca6ef0798a0788915951b345f1d73d5bdfaaa1680fc195
     ;;
     riscv64)
-      K3S_ROOT_SHA256=fd5e0b38c0e13fba14ff45df2c0cb89fc8ae8b1c6f5a7480fd24f1d2b644b29e
+      K3S_ROOT_SHA256=fd5e90435e7ea723fc61e7c0bd7229a0e0953c8bee645e8a6decd94700270e3e
     ;;
     *)
       echo "[ERROR] unsupported architecture: ${ARCH}"
