@@ -76,7 +76,7 @@ case ${ARCH} in
       K3S_ROOT_SHA256=80b65fd619c8534a5cfe09310217a588e7cbb43f2f95b5f3dedcf2b39495dafc
     ;;
     riscv64)
-      K3S_ROOT_SHA256=fd5e0b38c0e13fba14ff45df2c0cb89fc8ae8b1c6f5a7480fd24f1d2b644b29e
+      K3S_ROOT_SHA256=fd5e90435e7ea723fc61e7c0bd7229a0e0953c8bee645e8a6decd94700270e3e
     ;;
     *)
       echo "[ERROR] unsupported architecture: ${ARCH}"
