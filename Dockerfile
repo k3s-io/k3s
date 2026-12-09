@@ -1,4 +1,4 @@
-ARG GOLANG=golang:1.26.12-alpine3.24
+ARG GOLANG=golang:1.27.4-alpine3.24
 ARG XX=tonistiigi/xx:1.6.1
 
 FROM --platform=$BUILDPLATFORM ${XX} AS xx
