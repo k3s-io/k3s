@@ -149,7 +149,7 @@ sed -Ei "\|github.com/k3s-io/kubernetes| s|${OLD_K3S_VER}|${NEW_K3S_VER}|" go.mo
 sed -Ei "s/k8s.io\/kubernetes v\S+/k8s.io\/kubernetes ${NEW_K8S}/" go.mod
 sed -Ei "s/${OLD_K8S_CLIENT}/${NEW_K8S_CLIENT}/g" go.mod 
  
-# since drone perform the builds and tests for the updated tags we no longer need to run make locally.
+# since drone performs the builds and tests for the updated tags we no longer need to run make locally.
 # We now update the go.sum by running go mod tidy:
 go mod tidy
 ```
@@ -196,7 +196,7 @@ Once CI passes and you receive two approvals, you may now squash-merge the PR an
 Releases are kicked off and created by tagging a new tag.
 To create a new release in Github UI perform the following:
 
-### In the case of a update to k3s, it should be incremented from `k3s1` to `k3s2`, for example, meaning the k3s version is being incremented.
+### In the case of an update to k3s, it should be incremented from `k3s1` to `k3s2`, for example, meaning the k3s version is being incremented.
 
 1. Set title and tag according to the release version you're working on. E.g. v1.28.2-rc1+k3s1, if release only for k3s e.g v1.28.2-rc1+k3s2
 2. Leave description blank.
@@ -241,7 +241,7 @@ The PR should consist of two commits.
 Change channels.yaml to update the kubernetes versions.
 Run go generate. Commit the changes this caused to data/data.json. Title this second commit "go generate".
 
-NOTE: If this is a ew minor release of kubernetes, then a new entry will need to be created in `channels.yaml`. Ensure to set the min/max versions accordingly. If you are not certain what they should be, reach out to the team for input on this as it will depend on what Rancher will be supporting.
+NOTE: If this is a new minor release of Kubernetes, then a new entry will need to be created in `channels.yaml`. Ensure to set the min/max versions accordingly. If you are not certain what they should be, reach out to the team for input on this as it will depend on what Rancher will be supporting.
 
 NOTE: As of v1.21.4 and above, every new release minor or patch requires a new entry be created in `channels.yaml`. It is possible to build off the server, agent, and chart arguments defined in other entries.
 
@@ -270,7 +270,7 @@ A later version can point to those arguments with no change:
     maxChannelServerVersion: v2.8.99
     serverArgs: *serverArgs-v7
 ```
-If you are unsure of the new minor versions min/max constraints you can ask the Project manager and/or QA. 
+If you are unsure of the new minor version's min/max constraints you can ask the Project manager and/or QA.
 
 # Create GA Release Candidate
 Once QA has verified that the RC is good (or that any fixes have been added in follow up release candidates), it is time for the general release.
@@ -280,7 +280,7 @@ Once QA has verified that the RC is good (or that any fixes have been added in f
 3. Check the pre-release field.
 4. Save as draft until RC testing is complete.
 
-Once QA signs off on a RC:
+Once QA signs off on an RC:
 1. Set tag to be created - this tag should match the tag in the drafted title.
 2. Ensure prerelease is checked.
 3. Publish.

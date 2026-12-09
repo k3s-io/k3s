@@ -17,7 +17,7 @@ K3s currently supports two tokens that can be used to join nodes to the cluster:
   once the cluster has been started, and the token value cannot be changed.
 * `--agent-token`: By default, this is set to the same as the `--token` value. If set, this token can be used
   to join new agents to the cluster, but not servers. This token value can be changed after the cluster has
-  beens started, but doing so requires coordinatating reconfiguration and restart of all of the servers in the
+  been started, but doing so requires coordinating reconfiguration and restart of all of the servers in the
   cluster.
 
 Internally, these tokens are used as the password for HTTP Basic authentication to the K3s supervisor when the
@@ -42,7 +42,7 @@ There are helpers for interacting with bootstrap token secrets in the `k8s.io/cl
 upstream Kubernetes includes two controllers (`tokencleaner` and `bootstrapsigner`) to support use of cluster
 bootstrap secrets. The latter controller is not relevant for our use case, as it serves the same function as
 existing K3s supervisor routes - making initial cluster CA certificates and a client kubeconfig available for
-bootstrapping nodes. The [boostrap-tokens](https://kubernetes.io/docs/reference/access-authn-authz/bootstrap-tokens/)
+bootstrapping nodes. The [bootstrap-tokens](https://kubernetes.io/docs/reference/access-authn-authz/bootstrap-tokens/)
 documentation can be referenced for more information.
 
 ## Decision
@@ -53,7 +53,7 @@ documentation can be referenced for more information.
   the functionality offered by `kubeadm`.
 * K3s will enable the `tokencleaner` controller, in order to ensure that bootstrap token secrets are cleaned
   up when their TTL expires.
-* K3s agent bootstrap functionality will allow a agent to connect the cluster using existing [Node
+* K3s agent bootstrap functionality will allow an agent to connect to the cluster using existing [Node
   Authorization](https://kubernetes.io/docs/reference/access-authn-authz/node/) to authenticate to the
   cluster during startup, even after its join token has been invalidated.
 * K3s agent bootstrap functionality will NOT allow an agent to connect to the cluster if it does not have a valid
