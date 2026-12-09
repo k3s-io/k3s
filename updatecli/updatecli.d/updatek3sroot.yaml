@@ -19,6 +19,50 @@ sources:
        # pattern accepts any semver constraint
        pattern: "*"
 
+ k3sroot-sha256-amd64:
+   name: Get k3s-root amd64 sha256sum
+   kind: file
+   dependson:
+     - k3sroot
+   spec:
+     file: 'https://github.com/k3s-io/k3s-root/releases/download/{{ source "k3sroot" }}/sha256sum-amd64.txt'
+     matchpattern: '(?m)^[a-f0-9]{64}\s+k3s-root-amd64\.tar$'
+   transformers:
+     - find: '^[a-f0-9]{64}'
+
+ k3sroot-sha256-arm:
+   name: Get k3s-root arm sha256sum
+   kind: file
+   dependson:
+     - k3sroot
+   spec:
+     file: 'https://github.com/k3s-io/k3s-root/releases/download/{{ source "k3sroot" }}/sha256sum-arm.txt'
+     matchpattern: '(?m)^[a-f0-9]{64}\s+k3s-root-arm\.tar$'
+   transformers:
+     - find: '^[a-f0-9]{64}'
+
+ k3sroot-sha256-arm64:
+   name: Get k3s-root arm64 sha256sum
+   kind: file
+   dependson:
+     - k3sroot
+   spec:
+     file: 'https://github.com/k3s-io/k3s-root/releases/download/{{ source "k3sroot" }}/sha256sum-arm64.txt'
+     matchpattern: '(?m)^[a-f0-9]{64}\s+k3s-root-arm64\.tar$'
+   transformers:
+     - find: '^[a-f0-9]{64}'
+
+ k3sroot-sha256-riscv64:
+   name: Get k3s-root riscv64 sha256sum
+   kind: file
+   dependson:
+     - k3sroot
+   spec:
+     file: 'https://github.com/k3s-io/k3s-root/releases/download/{{ source "k3sroot" }}/sha256sum-riscv64.txt'
+     matchpattern: '(?m)^[a-f0-9]{64}\s+k3s-root-riscv64\.tar$'
+   transformers:
+     - find: '^[a-f0-9]{64}'
+
 targets:
   versionfile:
     name: 'Bump k3s-root to {{ source "k3sroot" }} in scripts/version.sh'
@@ -29,6 +73,46 @@ targets:
       file: "scripts/version.sh"
       matchpattern: '(?m)^VERSION_ROOT=(.*)'
       replacepattern: 'VERSION_ROOT="{{ source "k3sroot" }}"'
+
+  sha256-amd64:
+    name: 'Bump k3s-root amd64 sha256sum in scripts/version.sh'
+    kind: file
+    scmid: default
+    sourceid: k3sroot-sha256-amd64
+    spec:
+      file: "scripts/version.sh"
+      matchpattern: '(?m)(^\s+amd64\)\s+K3S_ROOT_SHA256=)[a-f0-9]{64}$'
+      replacepattern: '${1}{{ source "k3sroot-sha256-amd64" }}'
+
+  sha256-arm:
+    name: 'Bump k3s-root arm sha256sum in scripts/version.sh'
+    kind: file
+    scmid: default
+    sourceid: k3sroot-sha256-arm
+    spec:
+      file: "scripts/version.sh"
+      matchpattern: '(?m)(^\s+arm\)\s+K3S_ROOT_SHA256=)[a-f0-9]{64}$'
+      replacepattern: '${1}{{ source "k3sroot-sha256-arm" }}'
+
+  sha256-arm64:
+    name: 'Bump k3s-root arm64 sha256sum in scripts/version.sh'
+    kind: file
+    scmid: default
+    sourceid: k3sroot-sha256-arm64
+    spec:
+      file: "scripts/version.sh"
+      matchpattern: '(?m)(^\s+arm64\)\s+K3S_ROOT_SHA256=)[a-f0-9]{64}$'
+      replacepattern: '${1}{{ source "k3sroot-sha256-arm64" }}'
+
+  sha256-riscv64:
+    name: 'Bump k3s-root riscv64 sha256sum in scripts/version.sh'
+    kind: file
+    scmid: default
+    sourceid: k3sroot-sha256-riscv64
+    spec:
+      file: "scripts/version.sh"
+      matchpattern: '(?m)(^\s+riscv64\)\s+K3S_ROOT_SHA256=)[a-f0-9]{64}$'
+      replacepattern: '${1}{{ source "k3sroot-sha256-riscv64" }}'
  
 
 scms:
