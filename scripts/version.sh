@@ -67,7 +67,7 @@ if [ -z "$VERSION_KUBE_ROUTER" ]; then
     VERSION_KUBE_ROUTER="v0.0.0"
 fi
 
-VERSION_ROOT="v0.15.4"
+VERSION_ROOT="v0.15.5"
 case ${ARCH} in
     amd64)
       K3S_ROOT_SHA256=658581f9dba924b24dcca14fcbb7237d69c9d3cd56995558d56efcd522263ea9
