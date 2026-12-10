@@ -4,9 +4,10 @@ ENV['VAGRANT_LOG']="error"
 NODE_ROLES = (ENV['E2E_NODE_ROLES'] ||
   ["server-0"])
 NODE_BOXES = (ENV['E2E_NODE_BOXES'] ||
-  ['opensuse/Leap-15.6.x86_64'])
+  ['opensuse/leap-16.1'])
 GITHUB_BRANCH = (ENV['E2E_GITHUB_BRANCH'] || "main")
 RELEASE_VERSION = (ENV['E2E_RELEASE_VERSION'] || "")
+GOCOVER = (ENV['E2E_GOCOVER'] || "")
 NODE_CPUS = (ENV['E2E_NODE_CPUS'] || 2).to_i
 NODE_MEMORY = (ENV['E2E_NODE_MEMORY'] || 2048).to_i
 # Virtualbox >= 6.1.28 require `/etc/vbox/network.conf` for expanded private networks 
@@ -17,19 +18,20 @@ def provision(vm, role, role_num, node_num)
   vm.box = NODE_BOXES[node_num]
   vm.hostname = role
   # An expanded netmask is required to allow VM<-->VM communication, virtualbox defaults to /32
-  vm.network "private_network", ip: "#{NETWORK_PREFIX}.#{100+node_num}", netmask: "255.255.255.0"
+  vm.network "private_network", ip: "#{NETWORK_PREFIX}.#{100+node_num}", netmask: "255.255.255.0", auto_config: !vm.box.to_s.include?("opensuse/leap")
 
   vagrant_defaults = '../vagrantdefaults.rb'
   load vagrant_defaults if File.exist?(vagrant_defaults)
   
   defaultOSConfigure(vm)
+  addCoverageDir(vm, role, GOCOVER)
   install_type = getInstallType(vm, RELEASE_VERSION, GITHUB_BRANCH)
   
   vm.provision 'setup-btrfs', type: 'shell', run: 'once', privileged: true do |sh|
     sh.inline = <<~EOF
       #!/usr/bin/env bash
       set -eu -o pipefail
-      zypper install -y apparmor-parser btrfsprogs hostname
+      zypper install -y btrfsprogs hostname
       mkdir -p /var/lib/rancher/k3s /etc/rancher/k3s /usr/local/bin
       if ! mountpoint -q /var/lib/rancher/k3s; then
           : ${BTRFS_DEV:=#{ENV['BTRFS_DEV']}}
