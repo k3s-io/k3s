@@ -163,6 +163,17 @@ func run(app *cli.Context, cfg *cmds.Server, leaderControllers server.CustomCont
 	serverConfig.ControlConfig.HelmJobImage = cfg.HelmJobImage
 	serverConfig.ControlConfig.Rootless = cfg.Rootless
 	serverConfig.ControlConfig.ServiceLBNamespace = cfg.ServiceLBNamespace
+
+	validNodeRestrictions := sets.New("duplicate-address", "all")
+	for _, r := range util.SplitStringSlice(cfg.NodeRegistrationRestrictions.Value()) {
+		if !validNodeRestrictions.Has(r) {
+			return fmt.Errorf("invalid value for --node-registration-restrictions: %s\nvalid values are: %s", r, strings.Join(sets.List(validNodeRestrictions), ", "))
+		}
+		if r == "duplicate-address" || r == "all" {
+			serverConfig.ControlConfig.RejectDuplicateNodeAddresses = true
+		}
+	}
+
 	serverConfig.ControlConfig.SANs = util.SplitStringSlice(cfg.TLSSan.Value())
 	serverConfig.ControlConfig.SANSecurity = cfg.TLSSanSecurity
 	serverConfig.ControlConfig.BindAddress = cmds.AgentConfig.BindAddress

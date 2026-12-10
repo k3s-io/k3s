@@ -117,6 +117,8 @@ type Server struct {
 	EtcdS3Timeout            time.Duration
 	EtcdS3Insecure           bool
 	ServiceLBNamespace       string
+
+	NodeRegistrationRestrictions cli.StringSlice
 }
 
 var (
@@ -278,6 +280,11 @@ var ServerFlags = []cli.Flag{
 		Usage:       "(networking) Namespace of the pods for the servicelb component",
 		Destination: &ServerConfig.ServiceLBNamespace,
 		Value:       "kube-system",
+	},
+	&cli.StringSliceFlag{
+		Name:        "node-registration-restrictions",
+		Usage:       "(networking) Enforce restrictions on node registration (valid values: zero or more of 'duplicate-address', 'all')",
+		Destination: &ServerConfig.NodeRegistrationRestrictions,
 	},
 	&cli.StringFlag{
 		Name:        "write-kubeconfig",
