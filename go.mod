@@ -1,6 +1,6 @@
 module github.com/k3s-io/k3s
 
-go 1.27.4
+go 1.27.5
 
 replace (
 	github.com/Microsoft/hcsshim => github.com/Microsoft/hcsshim v0.15.0-rc.1
@@ -29,48 +29,48 @@ replace (
 	go.etcd.io/etcd/etcdutl/v3 => github.com/k3s-io/etcd/etcdutl/v3 v3.7.4-k3s1
 	go.etcd.io/etcd/pkg/v3 => github.com/k3s-io/etcd/pkg/v3 v3.7.4-k3s1
 	go.etcd.io/etcd/server/v3 => github.com/k3s-io/etcd/server/v3 v3.7.4-k3s1
-	go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful => go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful v0.72.0
-	golang.org/x/crypto => golang.org/x/crypto v0.58.0
-	golang.org/x/net => golang.org/x/net v0.62.0
-	golang.org/x/sys => golang.org/x/sys v0.49.0
+	go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful => go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful v0.73.0
+	golang.org/x/crypto => golang.org/x/crypto v0.59.0
+	golang.org/x/net => golang.org/x/net v0.63.0
+	golang.org/x/sys => golang.org/x/sys v0.50.0
 	google.golang.org/genproto => google.golang.org/genproto v0.0.0-20230525234035-dd9d682886f9
 	google.golang.org/grpc => google.golang.org/grpc v1.85.0
-	k8s.io/api => github.com/vitorsavian/kubernetes/staging/src/k8s.io/api v1.38.0-rc.0-k3s1
-	k8s.io/apiextensions-api => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apiextensions-api v1.38.0-rc.0-k3s1
-	k8s.io/apiextensions-apiserver => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apiextensions-apiserver v1.38.0-rc.0-k3s1
-	k8s.io/apimachinery => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apimachinery v1.38.0-rc.0-k3s1
-	k8s.io/apiserver => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apiserver v1.38.0-rc.0-k3s1
-	k8s.io/cli-runtime => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cli-runtime v1.38.0-rc.0-k3s1
-	k8s.io/client-go => github.com/vitorsavian/kubernetes/staging/src/k8s.io/client-go v1.38.0-rc.0-k3s1
-	k8s.io/cloud-provider => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cloud-provider v1.38.0-rc.0-k3s1
-	k8s.io/cluster-bootstrap => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cluster-bootstrap v1.38.0-rc.0-k3s1
-	k8s.io/code-generator => github.com/vitorsavian/kubernetes/staging/src/k8s.io/code-generator v1.38.0-rc.0-k3s1
-	k8s.io/component-base => github.com/vitorsavian/kubernetes/staging/src/k8s.io/component-base v1.38.0-rc.0-k3s1
-	k8s.io/component-helpers => github.com/vitorsavian/kubernetes/staging/src/k8s.io/component-helpers v1.38.0-rc.0-k3s1
-	k8s.io/controller-manager => github.com/vitorsavian/kubernetes/staging/src/k8s.io/controller-manager v1.38.0-rc.0-k3s1
-	k8s.io/cri-api => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cri-api v1.38.0-rc.0-k3s1
-	k8s.io/cri-client => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cri-client v1.38.0-rc.0-k3s1
-	k8s.io/cri-streaming => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cri-streaming v1.38.0-rc.0-k3s1
-	k8s.io/csi-translation-lib => github.com/vitorsavian/kubernetes/staging/src/k8s.io/csi-translation-lib v1.38.0-rc.0-k3s1
-	k8s.io/dynamic-resource-allocation => github.com/vitorsavian/kubernetes/staging/src/k8s.io/dynamic-resource-allocation v1.38.0-rc.0-k3s1
-	k8s.io/endpointslice => github.com/vitorsavian/kubernetes/staging/src/k8s.io/endpointslice v1.38.0-rc.0-k3s1
-	k8s.io/externaljwt => github.com/vitorsavian/kubernetes/staging/src/k8s.io/externaljwt v1.38.0-rc.0-k3s1
+	k8s.io/api => github.com/vitorsavian/kubernetes/staging/src/k8s.io/api v1.38.0-rc.1-vs1
+	k8s.io/apiextensions-api => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apiextensions-api v1.38.0-rc.1-vs1
+	k8s.io/apiextensions-apiserver => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apiextensions-apiserver v1.38.0-rc.1-vs1
+	k8s.io/apimachinery => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apimachinery v1.38.0-rc.1-vs1
+	k8s.io/apiserver => github.com/vitorsavian/kubernetes/staging/src/k8s.io/apiserver v1.38.0-rc.1-vs1
+	k8s.io/cli-runtime => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cli-runtime v1.38.0-rc.1-vs1
+	k8s.io/client-go => github.com/vitorsavian/kubernetes/staging/src/k8s.io/client-go v1.38.0-rc.1-vs1
+	k8s.io/cloud-provider => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cloud-provider v1.38.0-rc.1-vs1
+	k8s.io/cluster-bootstrap => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cluster-bootstrap v1.38.0-rc.1-vs1
+	k8s.io/code-generator => github.com/vitorsavian/kubernetes/staging/src/k8s.io/code-generator v1.38.0-rc.1-vs1
+	k8s.io/component-base => github.com/vitorsavian/kubernetes/staging/src/k8s.io/component-base v1.38.0-rc.1-vs1
+	k8s.io/component-helpers => github.com/vitorsavian/kubernetes/staging/src/k8s.io/component-helpers v1.38.0-rc.1-vs1
+	k8s.io/controller-manager => github.com/vitorsavian/kubernetes/staging/src/k8s.io/controller-manager v1.38.0-rc.1-vs1
+	k8s.io/cri-api => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cri-api v1.38.0-rc.1-vs1
+	k8s.io/cri-client => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cri-client v1.38.0-rc.1-vs1
+	k8s.io/cri-streaming => github.com/vitorsavian/kubernetes/staging/src/k8s.io/cri-streaming v1.38.0-rc.1-vs1
+	k8s.io/csi-translation-lib => github.com/vitorsavian/kubernetes/staging/src/k8s.io/csi-translation-lib v1.38.0-rc.1-vs1
+	k8s.io/dynamic-resource-allocation => github.com/vitorsavian/kubernetes/staging/src/k8s.io/dynamic-resource-allocation v1.38.0-rc.1-vs1
+	k8s.io/endpointslice => github.com/vitorsavian/kubernetes/staging/src/k8s.io/endpointslice v1.38.0-rc.1-vs1
+	k8s.io/externaljwt => github.com/vitorsavian/kubernetes/staging/src/k8s.io/externaljwt v1.38.0-rc.1-vs1
 	k8s.io/klog/v2 => github.com/k3s-io/klog/v2 v2.140.0-k3s1 // k3s-main
-	k8s.io/kms => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kms v1.38.0-rc.0-k3s1
-	k8s.io/ktesting => github.com/vitorsavian/kubernetes/staging/src/k8s.io/ktesting v1.38.0-rc.0-k3s1
-	k8s.io/kube-aggregator => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-aggregator v1.38.0-rc.0-k3s1
-	k8s.io/kube-controller-manager => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-controller-manager v1.38.0-rc.0-k3s1
+	k8s.io/kms => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kms v1.38.0-rc.1-vs1
+	k8s.io/ktesting => github.com/vitorsavian/kubernetes/staging/src/k8s.io/ktesting v1.38.0-rc.1-vs1
+	k8s.io/kube-aggregator => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-aggregator v1.38.0-rc.1-vs1
+	k8s.io/kube-controller-manager => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-controller-manager v1.38.0-rc.1-vs1
 	k8s.io/kube-openapi => k8s.io/kube-openapi v0.0.0-20261014044854-ca3452a79603
-	k8s.io/kube-proxy => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-proxy v1.38.0-rc.0-k3s1
-	k8s.io/kube-scheduler => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-scheduler v1.38.0-rc.0-k3s1
-	k8s.io/kubectl => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kubectl v1.38.0-rc.0-k3s1
-	k8s.io/kubelet => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kubelet v1.38.0-rc.0-k3s1
-	k8s.io/kubernetes => github.com/vitorsavian/kubernetes v1.38.0-rc.0-k3s1
-	k8s.io/metrics => github.com/vitorsavian/kubernetes/staging/src/k8s.io/metrics v1.38.0-rc.0-k3s1
-	k8s.io/mount-utils => github.com/vitorsavian/kubernetes/staging/src/k8s.io/mount-utils v1.38.0-rc.0-k3s1
-	k8s.io/pod-security-admission => github.com/vitorsavian/kubernetes/staging/src/k8s.io/pod-security-admission v1.38.0-rc.0-k3s1
-	k8s.io/sample-apiserver => github.com/vitorsavian/kubernetes/staging/src/k8s.io/sample-apiserver v1.38.0-rc.0-k3s1
-	k8s.io/streaming => github.com/vitorsavian/kubernetes/staging/src/k8s.io/streaming v1.38.0-rc.0-k3s1
+	k8s.io/kube-proxy => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-proxy v1.38.0-rc.1-vs1
+	k8s.io/kube-scheduler => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kube-scheduler v1.38.0-rc.1-vs1
+	k8s.io/kubectl => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kubectl v1.38.0-rc.1-vs1
+	k8s.io/kubelet => github.com/vitorsavian/kubernetes/staging/src/k8s.io/kubelet v1.38.0-rc.1-vs1
+	k8s.io/kubernetes => github.com/vitorsavian/kubernetes v1.38.0-rc.1-vs1
+	k8s.io/metrics => github.com/vitorsavian/kubernetes/staging/src/k8s.io/metrics v1.38.0-rc.1-vs1
+	k8s.io/mount-utils => github.com/vitorsavian/kubernetes/staging/src/k8s.io/mount-utils v1.38.0-rc.1-vs1
+	k8s.io/pod-security-admission => github.com/vitorsavian/kubernetes/staging/src/k8s.io/pod-security-admission v1.38.0-rc.1-vs1
+	k8s.io/sample-apiserver => github.com/vitorsavian/kubernetes/staging/src/k8s.io/sample-apiserver v1.38.0-rc.1-vs1
+	k8s.io/streaming => github.com/vitorsavian/kubernetes/staging/src/k8s.io/streaming v1.38.0-rc.1-vs1
 	sigs.k8s.io/cri-tools => github.com/k3s-io/cri-tools v1.37.0-k3s1
 )
 
@@ -155,23 +155,23 @@ require (
 	golang.org/x/sys v0.50.0
 	google.golang.org/grpc v1.85.0
 	gopkg.in/yaml.v2 v2.4.0
-	k8s.io/api v0.38.0-rc.0
+	k8s.io/api v0.38.0-rc.1
 	k8s.io/apiextensions-apiserver v0.36.0
-	k8s.io/apimachinery v0.38.0-rc.0
-	k8s.io/apiserver v0.38.0-rc.0
-	k8s.io/cli-runtime v0.38.0-rc.0
-	k8s.io/client-go v0.38.0-rc.0
+	k8s.io/apimachinery v0.38.0-rc.1
+	k8s.io/apiserver v0.38.0-rc.1
+	k8s.io/cli-runtime v0.38.0-rc.1
+	k8s.io/client-go v0.38.0-rc.1
 	k8s.io/cloud-provider v0.35.2
 	k8s.io/cluster-bootstrap v0.35.2
-	k8s.io/component-base v0.38.0-rc.0
-	k8s.io/component-helpers v0.38.0-rc.0
-	k8s.io/cri-api v0.38.0-rc.0
-	k8s.io/cri-client v0.38.0-rc.0
+	k8s.io/component-base v0.38.0-rc.1
+	k8s.io/component-helpers v0.38.0-rc.1
+	k8s.io/cri-api v0.38.0-rc.1
+	k8s.io/cri-client v0.38.0-rc.1
 	k8s.io/klog/v2 v2.140.0
 	k8s.io/kube-proxy v0.35.2
-	k8s.io/kubectl v0.38.0-rc.0
-	k8s.io/kubelet v0.38.0-rc.0
-	k8s.io/kubernetes v1.38.0-rc.0
+	k8s.io/kubectl v0.38.0-rc.1
+	k8s.io/kubelet v0.38.0-rc.1
+	k8s.io/kubernetes v1.38.0-rc.1
 	k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab
 	sigs.k8s.io/cri-tools v0.35.1
 	sigs.k8s.io/yaml v1.6.0
@@ -208,6 +208,7 @@ require (
 	github.com/bronze1man/goStrongswanVici v0.0.0-20231128135937-211cef3b0b20 // indirect
 	github.com/buger/jsonparser v1.6.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
+	github.com/cenkalti/backoff/v7 v7.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/chai2010/gettext-go v1.0.3 // indirect
 	github.com/checkpoint-restore/checkpointctl v1.5.0 // indirect
@@ -242,7 +243,7 @@ require (
 	github.com/containernetworking/plugins v1.10.0 // indirect
 	github.com/containers/ocicrypt v1.3.2 // indirect
 	github.com/coreos/go-iptables v0.8.0 // indirect
-	github.com/coreos/go-oidc/v3 v3.21.0 // indirect
+	github.com/coreos/go-oidc/v3 v3.22.0 // indirect
 	github.com/coreos/go-semver v0.3.1 // indirect
 	github.com/cpuguy83/go-md2man/v2 v2.0.7 // indirect
 	github.com/cyphar/filepath-securejoin v0.7.0 // indirect
@@ -473,16 +474,16 @@ require (
 	go.etcd.io/raft/v3 v3.7.0 // indirect
 	go.opencensus.io v0.24.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
-	go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful v0.72.0 // indirect
-	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 // indirect
-	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
-	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0 // indirect
-	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/contrib/instrumentation/github.com/emicklei/go-restful/otelrestful v0.73.0 // indirect
+	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0 // indirect
+	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
+	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.48.0 // indirect
+	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.48.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.uber.org/dig v1.19.0 // indirect
 	go.uber.org/fx v1.24.0 // indirect
@@ -500,8 +501,8 @@ require (
 	golang.zx2c4.com/wireguard v0.0.0-20231211153847-12269c276173 // indirect
 	golang.zx2c4.com/wireguard/wgctrl v0.0.0-20241231184526-a9ab2273dd10 // indirect
 	gonum.org/v1/gonum v0.17.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261104224025-d1e00e9f33ab // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect
 	gopkg.in/inf.v0 v0.9.1 // indirect
