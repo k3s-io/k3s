@@ -39,7 +39,7 @@ var _ = Describe("Gateway API Tests", Ordered, func() {
 
 	Context("Enable Traefik's Gateway API provider", func() {
 		It("should install the Gateway API CRDs from the bundled gateway-api-crd manifest", func() {
-			cmd := "kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io gatewayclasses.gateway.networking.k8s.io --kubeconfig=" + config.KubeconfigFile
+			cmd := "kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io gatewayclasses.gateway.networking.k8s.io tcproutes.gateway.networking.k8s.io --kubeconfig=" + config.KubeconfigFile
 			Eventually(func() (string, error) {
 				return tests.RunCommand(cmd)
 			}, "120s", "5s").Should(ContainSubstring("gatewayclasses.gateway.networking.k8s.io"), "failed cmd: "+cmd)
@@ -57,7 +57,7 @@ var _ = Describe("Gateway API Tests", Ordered, func() {
 	})
 
 	Context("Validate Gateway API routing", func() {
-		It("should deploy a backend and an HTTPRoute", func() {
+		It("should deploy a backend, an HTTPRoute, and a TCPRoute", func() {
 			_, err := config.DeployWorkload("gatewayapi.yaml")
 			Expect(err).NotTo(HaveOccurred(), "failed to apply gateway API workload")
 		})
@@ -67,8 +67,20 @@ var _ = Describe("Gateway API Tests", Ordered, func() {
 				return tests.RunCommand(cmd)
 			}, "120s", "5s").Should(Equal("True"), "failed cmd: "+cmd)
 		})
+		It("should accept the TCPRoute", func() {
+			cmd := "kubectl get tcproute gatewayapi-echo -n kube-system -o jsonpath='{.status.parents[0].conditions[?(@.type==\"Accepted\")].status}' --kubeconfig=" + config.KubeconfigFile
+			Eventually(func() (string, error) {
+				return tests.RunCommand(cmd)
+			}, "120s", "5s").Should(Equal("True"), "failed cmd: "+cmd)
+		})
 		It("should route HTTP traffic through the gateway", func() {
 			cmd := "curl -s -o /dev/null --max-time 10 -w '%{http_code}' -H 'Host: gatewayapi.example.com' http://" + config.Servers[0].IP
+			Eventually(func() (string, error) {
+				return tests.RunCommand(cmd)
+			}, "120s", "5s").Should(Equal("200"), "failed cmd: "+cmd)
+		})
+		It("should route TCP traffic through the gateway", func() {
+			cmd := "curl -s -o /dev/null --max-time 10 -w '%{http_code}' http://" + config.Servers[0].IP + ":9000"
 			Eventually(func() (string, error) {
 				return tests.RunCommand(cmd)
 			}, "120s", "5s").Should(Equal("200"), "failed cmd: "+cmd)
