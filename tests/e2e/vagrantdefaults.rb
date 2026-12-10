@@ -1,9 +1,73 @@
+require "digest"
+require "fileutils"
+require "ipaddr"
+require "tmpdir"
+
+def leapPrivateNetworkConfig(vm)
+  networks = vm.networks.select { |type, _| type == :private_network }
+  options = networks.first[1]
+  address = options.fetch(:ip)
+  subnet = IPAddr.new("#{address}/#{options.fetch(:netmask)}")
+
+  vm.provision "Configure Leap eth1", type: "shell", inline: <<~SHELL
+      set -eu
+      iface=""
+      for attempt in $(seq 1 60); do
+        iface=$(ip -4 route show #{subnet}/#{subnet.prefix} | sed -n 's/.* dev \\([^ ]*\\).*/\\1/p' | head -n 1)
+        [ -n "$iface" ] && break
+        sleep 1
+      done
+      if [ -z "$iface" ]; then
+        echo "No interface found for #{subnet}/#{subnet.prefix}" >&2
+        exit 1
+      fi
+      connection=$(nmcli -g GENERAL.CONNECTION device show "$iface")
+      mac=$(cat "/sys/class/net/$iface/address")
+      cat > /etc/systemd/network/10-k3s-eth1.link <<EOF
+      [Match]
+      MACAddress=$mac
+      [Link]
+      Name=eth1
+      EOF
+      if [ "$iface" != "eth1" ]; then
+        nmcli device set "$iface" managed no
+        ip link set "$iface" down
+        ip link set "$iface" name eth1
+        nmcli device set eth1 managed yes
+      fi
+      if [ -n "$connection" ] && [ "$connection" != "--" ]; then
+        nmcli connection delete "$connection"
+      fi
+      nmcli connection add type ethernet ifname eth1 con-name k3s-eth1 \\
+        ipv4.method manual ipv4.addresses #{address}/#{subnet.prefix} ipv4.never-default yes
+      nmcli connection up k3s-eth1
+    SHELL
+end
+
 def defaultOSConfigure(vm)
   box = vm.box.to_s
   if box.include?("ubuntu")
     vm.provision "Set DNS", type: "shell", inline: "netplan set ethernets.eth0.nameservers.addresses=[8.8.8.8,1.1.1.1]; netplan apply", run: 'once'
-  elsif box.include?("Leap") || box.include?("Tumbleweed")
-    vm.provision "Install apparmor-parser", type: "shell", inline: "zypper install -y apparmor-parser"
+    if box.include?("26.04")
+      # Bento Ubuntu 26.04 requires UEFI: https://github.com/chef/bento/issues/1684
+      workspace = Digest::SHA256.hexdigest(File.expand_path(Dir.pwd))[0, 16]
+      nvram = File.join(Dir.tmpdir, "k3s-vagrant-#{Process.uid}", workspace, "#{vm.hostname}_VARS.fd")
+      FileUtils.mkdir_p(File.dirname(nvram))
+      FileUtils.cp("/usr/share/OVMF/OVMF_VARS_4M.fd", nvram) unless File.exist?(nvram)
+      vm.provider "libvirt" do |v|
+        v.driver = "kvm"
+        v.loader = "/usr/share/OVMF/OVMF_CODE_4M.fd"
+        v.nvram = nvram
+      end
+    end
+  elsif box.include?("opensuse/leap")
+    leapPrivateNetworkConfig(vm)
+    if box == "opensuse/leap-16.1"
+      vm.box_url = "https://download.opensuse.org/distribution/leap/16.1/appliances/Leap-16.1-Minimal-VM.x86_64-Vagrant.box"
+      vm.box_check_update = false
+    end
+    vm.provision "Disable firewall", type: "shell", inline: "systemctl disable --now firewalld"
+    vm.provision "Install Leap dependencies", type: "shell", inline: "zypper --non-interactive install -y container-selinux procps which"
   elsif box.include?("rocky") || box.include?("centos")
     vm.provision "Disable firewall", type: "shell", inline: "systemctl stop firewalld"
   elsif box.include?("alpine")
