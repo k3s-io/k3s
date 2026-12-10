@@ -5,6 +5,10 @@ metadata:
   namespace: kube-system
 spec:
   valuesContent: |-
+    ports:
+      tcp:
+        port: 9000
+        hostPort: 9000
     providers:
       kubernetesGateway:
         enabled: true

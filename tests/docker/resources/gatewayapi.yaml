@@ -38,16 +38,53 @@ spec:
         - containerPort: 80
 ---
 apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: traefik-gw
+  namespace: kube-system
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: web
+    hostname: gatewayapi.example.com
+    port: 8000
+    protocol: HTTP
+  - name: tcp
+    port: 9000
+    protocol: TCP
+    allowedRoutes:
+      kinds:
+      - kind: TCPRoute
+---
+apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: gatewayapi-echo
   namespace: kube-system
 spec:
   parentRefs:
-  - name: traefik-gateway
+  - name: traefik-gw
     sectionName: web
   hostnames:
   - gatewayapi.example.com
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: gatewayapi-echo
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: gatewayapi-echo
+  namespace: kube-system
+spec:
+  parentRefs:
+  - name: traefik-gw
+    sectionName: tcp
   rules:
   - backendRefs:
     - name: gatewayapi-echo
