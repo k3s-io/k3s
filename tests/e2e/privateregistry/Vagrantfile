@@ -2,7 +2,7 @@ ENV['VAGRANT_NO_PARALLEL'] = 'no'
 NODE_ROLES = (ENV['E2E_NODE_ROLES'] ||
   ["server-0", "agent-0"])
 NODE_BOXES = (ENV['E2E_NODE_BOXES'] ||
-  ['bento/ubuntu-24.04', 'bento/ubuntu-24.04', 'bento/ubuntu-24.04', 'bento/ubuntu-24.04', 'bento/ubuntu-24.04'])
+  ['bento/ubuntu-26.04', 'bento/ubuntu-26.04', 'bento/ubuntu-26.04', 'bento/ubuntu-26.04', 'bento/ubuntu-26.04'])
 GITHUB_BRANCH = (ENV['E2E_GITHUB_BRANCH'] || "main")
 RELEASE_VERSION = (ENV['E2E_RELEASE_VERSION'] || "")
 GOCOVER = (ENV['E2E_GOCOVER'] || "")
@@ -17,7 +17,7 @@ def provision(vm, role, role_num, node_num)
   vm.hostname = role
   # An expanded netmask is required to allow VM<-->VM communication, virtualbox defaults to /32
   node_ip = "#{NETWORK_PREFIX}.#{100+node_num}"
-  vm.network "private_network", ip: node_ip, netmask: "255.255.255.0"
+  vm.network "private_network", ip: node_ip, netmask: "255.255.255.0", auto_config: !vm.box.to_s.include?("opensuse/leap")
 
   scripts_location = Dir.exist?("./scripts") ? "./scripts" : "../scripts"
   vagrant_defaults = File.exist?("./vagrantdefaults.rb") ? "./vagrantdefaults.rb" : "../vagrantdefaults.rb"

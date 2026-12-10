@@ -12,10 +12,8 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-// Valid nodeOS:
-// bento/ubuntu-24.04, opensuse/Leap-15.6.x86_64
-// bento/rockylinux-8, bento/rockylinux-9,
-var nodeOS = flag.String("nodeOS", "bento/ubuntu-24.04", "VM operating system")
+// Valid nodeOS: bento/ubuntu-26.04
+var nodeOS = flag.String("nodeOS", "bento/ubuntu-26.04", "VM operating system")
 var serverCount = flag.Int("serverCount", 1, "number of server nodes")
 var agentCount = flag.Int("agentCount", 1, "number of agent nodes")
 var ci = flag.Bool("ci", false, "running on CI")
@@ -93,7 +91,7 @@ var _ = Describe("Verify Create", Ordered, func() {
 			Expect(err).NotTo(HaveOccurred())
 		})
 
-// TODO
+		// TODO
 		// @sha256:9db7b59979c38555a39def84a31fb98b5296952f9e3afd4f6f11f05b07adfab0 is :1.37.0 which has already been pulled and should be reused
 		It("Should create and validate deployment with embedded registry mirror using image digest for existing tag", func() {
 			res, err := tests.RunCommand("kubectl create deployment my-deployment-2 --image=ghcr.io/k3s-io/mirrored-library-busybox@sha256:9db7b59979c38555a39def84a31fb98b5296952f9e3afd4f6f11f05b07adfab0 -- sleep 86400")
@@ -154,7 +152,7 @@ var _ = Describe("Verify Create", Ordered, func() {
 			Expect(err).NotTo(HaveOccurred())
 		})
 
-// TODO
+		// TODO
 		// @sha256:9db7b59979c38555a39def84a31fb98b5296952f9e3afd4f6f11f05b07adfab0 is :1.37.0 which should have been created by the image import.
 		// Note that the digest here may vary depending on the image store used to save the image. When using docker with
 		// containerd-snapshotter, image pull/save retains the original manifest list and digest, but the legacy docker

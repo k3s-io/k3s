@@ -32,11 +32,11 @@ var _ = Describe("Verify that btrfs based servers work", Ordered, func() {
 	Context("Btrfs Snapshots are taken", func() {
 		It("Starts up with no issues", func() {
 			var err error
-			// OS and server are hardcoded because only openSUSE Leap 15.5 natively supports Btrfs
+			// OS and server are hardcoded because only openSUSE Leap 16.1 natively supports Btrfs
 			if *local {
-				tc, err = e2e.CreateLocalCluster("opensuse/Leap-15.6.x86_64", 1, 0)
+				tc, err = e2e.CreateLocalCluster("opensuse/leap-16.1", 1, 0)
 			} else {
-				tc, err = e2e.CreateCluster("opensuse/Leap-15.6.x86_64", 1, 0)
+				tc, err = e2e.CreateCluster("opensuse/leap-16.1", 1, 0)
 			}
 			Expect(err).NotTo(HaveOccurred(), e2e.GetVagrantLog(err))
 			By("CLUSTER CONFIG")
@@ -73,12 +73,16 @@ var _ = AfterEach(func() {
 })
 
 var _ = AfterSuite(func() {
-	if failed {
+	if failed && tc != nil {
 		Expect(e2e.SaveJournalLogs(tc.Servers)).To(Succeed())
 		Expect(e2e.TailPodLogs(50, tc.AllNodes())).To(Succeed())
+	} else if !failed && tc != nil {
+		Expect(e2e.GetCoverageReport(tc.AllNodes())).To(Succeed())
 	}
 	if !failed || *ci {
 		Expect(e2e.DestroyCluster()).To(Succeed())
-		Expect(os.Remove(tc.KubeconfigFile)).To(Succeed())
+		if tc != nil && tc.KubeconfigFile != "" {
+			Expect(os.Remove(tc.KubeconfigFile)).To(Succeed())
+		}
 	}
 })

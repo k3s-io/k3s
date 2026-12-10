@@ -5,10 +5,8 @@ E2E tests cover multi-node K3s configuration and administration: bringup, update
 ## Framework 
 End-to-end tests utilize [Ginkgo](https://onsi.github.io/ginkgo/) and [Gomega](https://onsi.github.io/gomega/) like the integration tests, but rely on [Vagrant](https://www.vagrantup.com/) to provide the underlying cluster configuration. 
 
-Currently tested operating systems are:
-- [Ubuntu 20.04](https://app.vagrantup.com/generic/boxes/ubuntu2004)
-- [Leap 15.3](https://app.vagrantup.com/opensuse/boxes/Leap-15.3.x86_64) (stand-in for SLE-Server)
-- [MicroOS](https://app.vagrantup.com/dweomer/boxes/microos.amd64) (stand-in for SLE-Micro)
+The default operating system is Ubuntu 26.04 (`bento/ubuntu-26.04`).
+openSUSE Leap 16.1 (`opensuse/leap-16.1`) is the default for the Btrfs test. Its network setup supports tests with one IPv4 private network; individual tests may have additional OS-specific requirements. The dual-stack, embedded-mirror, and external-IP tests do not support Leap.
 
 ## Format
 
@@ -30,7 +28,7 @@ To run the E2E tests, you must first install the following:
 
 ### Vagrant 
 
-Download the latest version (currently 2.2.19) of Vagrant [*from the website*](https://www.vagrantup.com/downloads). Do not use built-in packages, they often old or do not include the required ruby library extensions necessary to get certain plugins working.
+Install Vagrant 2.4.9 from [the website](https://www.vagrantup.com/downloads), matching CI. Do not use built-in packages, they are often old or do not include the required Ruby library extensions necessary to get certain plugins working.
 
 ### Libvirt
 Follow the OS specific guides to install libvirt/qemu on your host:  
@@ -42,10 +40,13 @@ Follow the OS specific guides to install libvirt/qemu on your host:
   ```
 - ubuntu 24.04:
   ```bash
-  sudo apt install ruby-libvirt qemu-kvm libvirt-daemon-system libvirt-clients ebtables dnsmasq-base libxslt-dev libxml2-dev libvirt-dev zlib1g-dev ruby-dev libguestfs-tools
+  sudo apt install ruby-libvirt qemu-kvm libvirt-daemon-system libvirt-clients ovmf ebtables dnsmasq-base libxslt-dev libxml2-dev libvirt-dev zlib1g-dev ruby-dev libguestfs-tools
   ```
 - [debian](https://wiki.debian.org/KVM#Installation)  
 - [fedora](https://developer.fedoraproject.org/tools/virtualization/installing-libvirt-and-virt-install-on-fedora-linux.html)
+
+Ubuntu 26.04 boxes require KVM and OVMF UEFI firmware at
+`/usr/share/OVMF/OVMF_CODE_4M.fd` and `/usr/share/OVMF/OVMF_VARS_4M.fd`.
 
 ### Vagrant plugins
 Install the necessary vagrant plugins with the following command:

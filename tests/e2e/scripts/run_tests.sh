@@ -1,6 +1,6 @@
 #!/bin/bash
 
-nodeOS=${1:-"bento/ubuntu-24.04"}
+nodeOS=${1:-"bento/ubuntu-26.04"}
 servercount=${2:-3}
 agentcount=${3:-1}
 db=${4:-"etcd"}
