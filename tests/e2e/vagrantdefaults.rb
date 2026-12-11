@@ -72,9 +72,6 @@ def defaultOSConfigure(vm)
     vm.provision "Disable firewall", type: "shell", inline: "systemctl stop firewalld"
   elsif box.include?("alpine")
     vm.provision "Install tools", type: "shell", inline: "apk add coreutils"
-  elsif box.include?("microos")
-    # Add stuff here, but we always need to reload at the end
-    vm.provision 'reload', run: 'once'
   end 
 end
 
@@ -176,7 +173,7 @@ def commitDepsInstall(vm)
   box = vm.box.to_s
   if box.include?("ubuntu")
     vm.provision "Install commit install dependencies", type: "shell", inline: "apt install -y jq unzip"
-  elsif box.include?("Leap") || box.include?("Tumbleweed")
+  elsif box.downcase.include?("leap") || box.include?("Tumbleweed")
     vm.provision "Install commit install dependencies", type: "shell", inline: "zypper install -y jq unzip"
   elsif box.include?("rocky")
     vm.provision "Install commit install dependencies", type: "shell", inline: "dnf install -y jq unzip"
@@ -184,9 +181,6 @@ def commitDepsInstall(vm)
     vm.provision "Install commit install dependencies", type: "shell", inline: "yum install -y jq unzip"
   elsif box.include?("alpine")
     vm.provision "Install commit install dependencies", type: "shell", inline: "apk add coreutils unzip"
-  elsif box.include?("microos")
-    vm.provision "Install commit install dependencies", type: "shell", inline: "transactional-update pkg install -y jq unzip"
-    vm.provision 'reload', run: 'once'
   end 
 end
 
@@ -200,8 +194,8 @@ def dockerInstall(vm)
   box = vm.box.to_s
   if box.include?("ubuntu")
     vm.provision "shell", inline: "apt update; apt install -y docker.io"
-  elsif box.include?("Leap")
-    vm.provision "shell", inline: "zypper install -y docker apparmor-parser"
+  elsif box.downcase.include?("leap")
+    vm.provision "shell", inline: "zypper install -y docker apparmor-parser && systemctl enable --now docker"
   elsif box.include?("microos")
     vm.provision "shell", inline: "transactional-update pkg install -y docker apparmor-parser"
     vm.provision 'docker-reload', type: 'reload', run: 'once'
