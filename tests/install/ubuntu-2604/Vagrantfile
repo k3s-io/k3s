@@ -2,21 +2,36 @@
 # vi: set ft=ruby :
 #
 
+require "digest"
+require "fileutils"
+require "tmpdir"
+
 ENV['TEST_INSTALL_SH'] ||= '../../../install.sh'
 
 Vagrant.configure("2") do |config|
   config.vagrant.plugins = ["vagrant-k3s"]
-  config.vm.box = "bento/rockylinux-8"
+  config.vm.box = 'bento/ubuntu-26.04'
+  config.vm.box_check_update = false
   config.vm.boot_timeout = ENV['TEST_VM_BOOT_TIMEOUT'] || 600 # seconds
   config.vm.synced_folder '.', '/vagrant', disabled: true
 
   # Load in helper functions
   load "../install_util.rb"
 
-  config.vm.define 'install-rocky-8', primary: true do |test|
+  config.vm.define 'install-ubuntu-2604', primary: true do |test|
     test.vm.hostname = 'smoke'
-    test.vm.provision "disable-firewall", type: "shell", inline: "systemctl stop firewalld"
-    test.vm.provision "add-bin-path", type: "shell", inline: "echo \"export PATH=/usr/local/bin:\$PATH\" >> ~/.bashrc"
+    # Bento Ubuntu 26.04 requires UEFI: https://github.com/chef/bento/issues/1684
+    workspace = Digest::SHA256.hexdigest(File.expand_path(Dir.pwd))[0, 16]
+    nvram = File.join(Dir.tmpdir, "k3s-vagrant-#{Process.uid}", workspace, "#{test.vm.hostname}_VARS.fd")
+    FileUtils.mkdir_p(File.dirname(nvram))
+    FileUtils.cp("/usr/share/OVMF/OVMF_VARS_4M.fd", nvram) unless File.exist?(nvram)
+    test.vm.provider "libvirt" do |v|
+      v.driver = "kvm"
+      v.loader = "/usr/share/OVMF/OVMF_CODE_4M.fd"
+      v.nvram = nvram
+    end
+    test.vm.provision "install-deps", type: "shell", inline: "apt-get install -y unzip jq"
+    test.vm.provision "apparmor-status", type: "shell", inline: "grep -qx Y /sys/module/apparmor/parameters/enabled && grep -q '(enforce)' /sys/kernel/security/apparmor/profiles"
     test.vm.provision 'k3s-upload', type: 'file', run: 'always', source: ENV['TEST_INSTALL_SH'], destination: 'install.sh'
     test.vm.provision 'k3s-install', type: 'k3s', run: 'once' do |k3s|
       k3s.registries = ghcrRegistries
@@ -24,13 +39,14 @@ Vagrant.configure("2") do |config|
       k3s.args = %w[server]
       k3s.env = ENV.select{|k,v| k.start_with?('K3S_') || k.start_with?('INSTALL_K3S_')}.merge({
         :INSTALL_K3S_NAME => 'server',
+        :INSTALL_K3S_SKIP_SELINUX_RPM => 'true',
+        :GITHUB_TOKEN => ENV['GITHUB_TOKEN'],
       })
       k3s.config = <<~YAML
-        selinux: true
         token: 'vagrant'
       YAML
-      k3s.config_mode = '0644' # side-step https://github.com/k3s-io/k3s/issues/4321
     end
+    
     waitForNodeReady(test.vm)
 
     waitForCoreDns(test.vm)
@@ -45,6 +61,8 @@ Vagrant.configure("2") do |config|
 
     checkK3sProcesses(test.vm)
 
+    checkCGroupV2(test.vm)
+
     mountDirs(test.vm)
 
     checkMountPoint(test.vm)
@@ -55,8 +73,6 @@ Vagrant.configure("2") do |config|
 
     unmountDir(test.vm)
   end
-
-  config.vm.provision 'selinux-status', type: 'shell', run: 'once', inline: 'sestatus'
 
   %w[libvirt virtualbox vmware_desktop].each do |p|
     config.vm.provider p do |v|
