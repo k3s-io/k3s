@@ -8,6 +8,16 @@ End-to-end tests utilize [Ginkgo](https://onsi.github.io/ginkgo/) and [Gomega](h
 The default operating system is Ubuntu 26.04 (`bento/ubuntu-26.04`).
 openSUSE Leap 16.1 (`opensuse/leap-16.1`) is the default for the Btrfs test. Its network setup supports tests with one IPv4 private network; individual tests may have additional OS-specific requirements. The dual-stack, embedded-mirror, and external-IP tests do not support Leap.
 
+CI installs the amd64 libvirt box from the OCI package
+`ghcr.io/k3s-io/vagrant-boxes/ubuntu-26.04:202606.01.0-libvirt-amd64`.
+To install the same box locally, use [ORAS](https://oras.land/):
+
+```bash
+oras pull ghcr.io/k3s-io/vagrant-boxes/ubuntu-26.04:202606.01.0-libvirt-amd64
+echo 'f8781cd0c81a85f0afa9fad3c607344cd6eb0b246eca1e32ecd77bb91ffce2c3  bento--ubuntu-26.04--202606.01.0--libvirt-amd64.box' | sha256sum --check
+vagrant box add --name bento/ubuntu-26.04 --provider libvirt bento--ubuntu-26.04--202606.01.0--libvirt-amd64.box
+```
+
 ## Format
 
 All E2E tests should be placed under `tests/e2e/<TEST_NAME>`.  
