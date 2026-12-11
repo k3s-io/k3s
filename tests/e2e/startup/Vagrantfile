@@ -59,10 +59,6 @@ def provision(vm, role, role_num, node_num)
     end
   end
 
-
-  if vm.box.to_s.include?("microos")
-    vm.provision 'k3s-reload', type: 'reload', run: 'once'
-  end
 end
 
 Vagrant.configure("2") do |config|
