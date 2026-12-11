@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         channel: [stable, latest]
-        vm: [alma-10, fedora, opensuse-leap, ubuntu-2404]
+        vm: [alma-10, fedora, opensuse-leap, ubuntu-2604]
       max-parallel: 4
     defaults:
       run:
@@ -49,12 +49,22 @@ jobs:
       - name: Set up vagrant and libvirt
         uses: ./.github/actions/vagrant-setup
       - name: "Vagrant Cache"
+        if: matrix.vm != 'ubuntu-2604'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
              ~/.vagrant.d/boxes
           key: vagrant-box-${{ matrix.vm }}
         id: vagrant-cache
+      - name: Install Ubuntu Vagrant box
+        if: matrix.vm == 'ubuntu-2604'
+        run: |
+          BOX=bento--ubuntu-26.04--202606.01.0--libvirt-amd64.box
+          go run oras.land/oras/cmd/oras@v1.3.0 pull \
+            ghcr.io/k3s-io/vagrant-boxes/ubuntu-26.04@sha256:1bd52aefeeca3c8628ed49537670e2cb79a541b7c512766405d5d0053f147556 \
+            --output "$RUNNER_TEMP"
+          vagrant box add --name bento/ubuntu-26.04 --provider libvirt "$RUNNER_TEMP/$BOX"
+          rm "$RUNNER_TEMP/$BOX"
       - name: "Vagrant Plugin(s)"
         run: vagrant plugin install vagrant-k3s vagrant-reload
       - name: "Vagrant Up ⏩ Install K3s"

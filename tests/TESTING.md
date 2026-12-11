@@ -68,15 +68,19 @@ ___
 
 ## Install Tests
 
-Install tests are a collection of tests defined under the [tests/install](./install). These tests are used to validate the installation and operation of K3s on a variety of operating systems. The test themselves are Vagrantfiles describing single-node installations that are easily spun up with Vagrant for the `libvirt` and `virtualbox` providers:
+Install tests are a collection of tests defined under the [tests/install](./install). These tests are used to validate the installation and operation of K3s on a variety of operating systems. The tests are Vagrantfiles describing single-node installations using the `libvirt` provider:
 
 - [Install Script](install) :arrow_right: scheduled nightly and on an install script change
   - [CentOS 9 Stream](install/centos-9)
-  - [Rocky Linux 8](install/rocky-8) (stand-in for RHEL 8)
+  - [AlmaLinux 10](install/alma-10)
   - [Rocky Linux 9](install/rocky-9) (stand-in for RHEL 9)
-  - [Fedora 40](install/fedora)
-  - [Leap 15.6](install/opensuse-leap) (stand-in for SLES)
-  - [Ubuntu 24.04](install/ubuntu-2404)
+  - [Fedora 45](install/fedora)
+  - [Leap 16.1](install/opensuse-leap) (stand-in for SLES)
+  - [Ubuntu 26.04](install/ubuntu-2604)
+
+The AlmaLinux box uses its own Vagrant catalog; CentOS, Rocky, Fedora, and
+Leap boxes download directly from their publishers. Ubuntu uses the public
+K3s-hosted box; follow the [E2E box setup](./e2e/README.md) to install it locally.
 
 ## Format
 When adding new installer test(s) please copy the prevalent style for the `Vagrantfile`.
@@ -114,7 +118,7 @@ These can be set on the CLI or exported before invoking Vagrant:
 
 The **Install Script** tests can be run by changing to the fixture directory and invoking `vagrant up`, e.g.:
 ```shell
-cd tests/install/rocky-8
+cd tests/install/rocky-9
 vagrant up
 # The following provisioners are optional. In GitHub Actions CI they are invoked
 # explicitly to avoid certain timeout issues on slow runners
