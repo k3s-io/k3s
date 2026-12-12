@@ -15,6 +15,7 @@ import (
 	systemd "github.com/coreos/go-systemd/v22/daemon"
 	"github.com/k3s-io/k3s/pkg/agent/config"
 	"github.com/k3s-io/k3s/pkg/agent/containerd"
+	"github.com/k3s-io/k3s/pkg/agent/flannel"
 	"github.com/k3s-io/k3s/pkg/agent/loadbalancer"
 	"github.com/k3s-io/k3s/pkg/agent/proxy"
 	"github.com/k3s-io/k3s/pkg/agent/syssetup"
@@ -263,6 +264,10 @@ func RunStandalone(ctx context.Context, wg *sync.WaitGroup, cfg cmds.Agent) erro
 	if err != nil {
 		return errors.WithMessage(err, "failed to retrieve agent configuration")
 	}
+
+	// Standalone mode does not run kubelet or flannel; disable flannel setup so
+	// executor.Bootstrap does not require CNI binaries like host-local.
+	nodeConfig.Flannel.Backend = flannel.BackendNone
 
 	if err := executor.Bootstrap(ctx, nodeConfig, cfg); err != nil {
 		return err
