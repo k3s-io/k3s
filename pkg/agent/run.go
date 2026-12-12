@@ -264,6 +264,13 @@ func RunStandalone(ctx context.Context, wg *sync.WaitGroup, cfg cmds.Agent) erro
 		return errors.WithMessage(err, "failed to retrieve agent configuration")
 	}
 
+	// Standalone mode does not run kubelet or flannel; disable flannel setup so
+	// executor.Bootstrap does not require CNI binaries like host-local.
+	// The flannel backend is compared against the "none" literal rather than
+	// flannel.BackendNone to avoid importing the flannel package, which
+	// registers all flannel backends via init().
+	nodeConfig.Flannel.Backend = "none"
+
 	if err := executor.Bootstrap(ctx, nodeConfig, cfg); err != nil {
 		return err
 	}
