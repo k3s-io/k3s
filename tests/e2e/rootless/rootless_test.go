@@ -88,6 +88,17 @@ var _ = BeforeSuite(func() {
 
 var _ = Describe("Various Startup Configurations", Ordered, func() {
 	Context("Verify standard startup :", func() {
+		It("Checks correct system configuration", func() {
+			for name, want := range map[string]string{
+				"net.ipv4.ip_forward":                              "1",
+				"kernel.apparmor_restrict_unprivileged_unconfined": "0",
+				"kernel.apparmor_restrict_unprivileged_userns":     "0",
+			} {
+				value, err := tc.Servers[0].RunCmdOnNode("sysctl -n " + name)
+				Expect(err).NotTo(HaveOccurred())
+				Expect(strings.TrimSpace(value)).To(Equal(want), "sysctl %s", name)
+			}
+		})
 		It("Starts K3s with no issues", func() {
 			err := StartK3sCluster(tc.Servers, "")
 			Expect(err).NotTo(HaveOccurred(), e2e.GetVagrantLog(err))
