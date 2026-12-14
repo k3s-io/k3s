@@ -24,11 +24,12 @@ else
 fi
 
 
-# Enable IPv4 forwarding
-echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
-# Disable Ubuntu Restricted unprivileged user namespaces
-echo "kernel.apparmor_restrict_unprivileged_unconfined=0" >> /etc/sysctl.conf
-echo "kernel.apparmor_restrict_unprivileged_userns=0" >> /etc/sysctl.conf
+# systemd-sysctl reads sysctl.d at boot, but does not read /etc/sysctl.conf.
+cat > /etc/sysctl.d/99-k3s-rootless.conf <<'EOF'
+net.ipv4.ip_forward=1
+kernel.apparmor_restrict_unprivileged_unconfined=0
+kernel.apparmor_restrict_unprivileged_userns=0
+EOF
 sysctl --system
 
 # Check if the string is already in GRUB_CMDLINE_LINUX
