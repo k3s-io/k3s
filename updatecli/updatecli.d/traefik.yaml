@@ -36,7 +36,7 @@ sources:
       image: "rancher/mirrored-library-traefik"
       versionfilter:
         kind: "semver"
-        pattern: "~3.7"
+        pattern: "~3.8"
     transformers:
       - find: '\d+\.\d+\.\d+'
 
