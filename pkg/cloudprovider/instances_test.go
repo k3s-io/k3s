@@ -160,7 +160,7 @@ func Test_UnitK3sInstanceMetadataRejectDuplicateAddresses(t *testing.T) {
 
 	// a new node asking for an address another node already has is refused
 	if _, err := k.InstanceMetadata(context.Background(), newNode("10.0.0.1")); err == nil {
-		t.Errorf("k3s.InstanceMetadata() with a duplicate address: expected an error")
+		t.Error("k3s.InstanceMetadata() with a duplicate address: expected an error")
 	}
 
 	// a unique address is set as usual

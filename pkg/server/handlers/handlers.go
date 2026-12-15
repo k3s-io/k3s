@@ -101,7 +101,7 @@ func ServingKubeletCert(control *config.Control, auth nodepassword.NodeAuthValid
 // serving certificate already belong to another node.
 func checkDuplicateNodeAddresses(control *config.Control, nodeName string, ips []net.IP) (int, error) {
 	if control.Runtime.Core == nil {
-		return http.StatusServiceUnavailable, fmt.Errorf("runtime core not ready")
+		return http.StatusServiceUnavailable, errors.New("runtime core not ready")
 	}
 	nodes, err := control.Runtime.Core.Core().V1().Node().Cache().List(labels.Everything())
 	if err != nil {
