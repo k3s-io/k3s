@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/k3s-io/k3s/pkg/clientaccess"
@@ -92,7 +93,9 @@ type agentBootstrapper struct {
 	clientCert string
 	clientKey  string
 	kubeConfig string
-	info       *clientaccess.Info
+
+	mu   sync.Mutex
+	info *clientaccess.Info
 }
 
 // NewAgentBootstrapper returns a p2p bootstrapper that retrieves a peer address from its server
@@ -107,15 +110,6 @@ func NewAgentBootstrapper(server, token, dataDir string) Bootstrapper {
 }
 
 func (c *agentBootstrapper) Run(ctx context.Context, id peer.AddrInfo) error {
-	if c.server != "" && c.token != "" {
-		withCert := clientaccess.WithClientCertificate(c.clientCert, c.clientKey)
-		info, err := clientaccess.ParseAndValidateToken(c.server, c.token, withCert)
-		if err != nil {
-			return errors.WithMessage(err, "failed to validate join token")
-		}
-		c.info = info
-	}
-
 	client, err := util.GetClientSet(c.kubeConfig)
 	if err != nil {
 		return errors.WithMessage(err, "failed to create kubernetes client")
@@ -155,11 +149,12 @@ func (c *agentBootstrapper) Get(ctx context.Context) ([]peer.AddrInfo, error) {
 		return nil, errors.New("cannot get addresses without server and token")
 	}
 
-	if c.info == nil {
-		return nil, errors.New("client not ready")
+	info, err := c.getInfo()
+	if err != nil {
+		return nil, err
 	}
 
-	addr, err := c.info.Get("/v1-"+version.Program+"/p2p", clientaccess.WithHeader("Accept", "application/json"))
+	addr, err := info.Get("/v1-"+version.Program+"/p2p", clientaccess.WithHeader("Accept", "application/json"))
 	if err != nil {
 		return nil, err
 	}
@@ -178,6 +173,26 @@ func (c *agentBootstrapper) Get(ctx context.Context) ([]peer.AddrInfo, error) {
 		}
 	}
 	return addrInfos, nil
+}
+
+// getInfo validates and caches the join token on first use. Validation is
+// deferred until Get so that an unreachable server at startup does not cancel
+// the P2P router; Spegel retries Get with backoff until validation succeeds.
+func (c *agentBootstrapper) getInfo() (*clientaccess.Info, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.info != nil {
+		return c.info, nil
+	}
+
+	withCert := clientaccess.WithClientCertificate(c.clientCert, c.clientKey)
+	info, err := clientaccess.ParseAndValidateToken(c.server, c.token, withCert)
+	if err != nil {
+		return nil, errors.WithMessage(err, "failed to validate join token")
+	}
+	c.info = info
+	return info, nil
 }
 
 type serverBootstrapper struct {
