@@ -160,7 +160,7 @@ func Prepare(app *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	logrus.Warn("The secrets-encrypt prepare command is deprecated and will be removed in v1.40, use the `secrets-encrypt rotate-keys` command instead")
+	logrus.Warn("The secrets-encrypt prepare command is deprecated and will be removed in v1.40, use the 'secrets-encrypt rotate-keys' command instead")
 	b, err := json.Marshal(handlers.EncryptionRequest{
 		Stage: ptr.To(secretsencrypt.EncryptionPrepare),
 		Force: cmds.ServerConfig.EncryptForce,
@@ -183,7 +183,7 @@ func Rotate(app *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	logrus.Warn("The secrets-encrypt rotate command is deprecated and will be removed in v1.40, use the `secrets-encrypt rotate-keys` command instead")
+	logrus.Warn("The secrets-encrypt rotate command is deprecated and will be removed in v1.40, use the 'secrets-encrypt rotate-keys' command instead")
 	b, err := json.Marshal(handlers.EncryptionRequest{
 		Stage: ptr.To(secretsencrypt.EncryptionRotate),
 		Force: cmds.ServerConfig.EncryptForce,
@@ -206,7 +206,7 @@ func Reencrypt(app *cli.Context) error {
 	if err != nil {
 		return err
 	}
-	logrus.Warn("The secrets-encrypt reencrypt command is deprecated and will be removed in v1.40, use the `secrets-encrypt rotate-keys` command instead")
+	logrus.Warn("The secrets-encrypt reencrypt command is deprecated and will be removed in v1.40, use the 'secrets-encrypt rotate-keys' command instead")
 	b, err := json.Marshal(handlers.EncryptionRequest{
 		Stage: ptr.To(secretsencrypt.EncryptionReencryptActive),
 		Force: cmds.ServerConfig.EncryptForce,
