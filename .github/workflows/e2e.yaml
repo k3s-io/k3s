@@ -225,9 +225,17 @@ jobs:
         docker image load -i ./dist/artifacts/k3s-image.tar
         IMAGE_TAG=$(docker image ls --format '{{.Repository}}:{{.Tag}}' | grep 'rancher/k3s')
         echo "K3S_IMAGE=$IMAGE_TAG" >> $GITHUB_ENV
-    - name: Install Nix
-      if: matrix.dtest == 'nixsnapshotter'
-      uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
+    - name: Install Nix (branch)
+      if: matrix.dtest == 'nixsnapshotter' && github.ref != 'refs/heads/main'
+      uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      env:
+        ACTIONS_CACHE_URL: ""
+        ACTIONS_RESULTS_URL: ""
+      with:
+        summarize: false
+    - name: Install Nix (main)
+      if: matrix.dtest == 'nixsnapshotter' && github.ref == 'refs/heads/main'
+      uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       with:
         summarize: false
     - name: Build nix test image
