@@ -107,7 +107,7 @@ require (
 	github.com/json-iterator/go v1.1.12
 	github.com/k3s-io/api v0.3.0
 	github.com/k3s-io/helm-controller v0.17.11
-	github.com/k3s-io/kine v0.17.9
+	github.com/k3s-io/kine v0.18.0
 	github.com/klauspost/compress v1.20.5
 	github.com/libp2p/go-libp2p v0.52.0
 	github.com/minio/minio-go/v7 v7.4.1
@@ -456,7 +456,7 @@ require (
 	github.com/t4db/t4 v1.8.1 // indirect
 	github.com/tchap/go-patricia/v2 v2.3.3 // indirect
 	github.com/tetratelabs/wazero v1.11.0 // indirect
-	github.com/tidwall/btree v1.8.2 // indirect
+	github.com/tidwall/btree/v2 v2.0.0 // indirect
 	github.com/tinylib/msgp v1.6.4 // indirect
 	github.com/tmc/grpc-websocket-proxy v0.0.0-20220101234140-673ab2c3ae75 // indirect
 	github.com/vbatts/tar-split v0.12.2 // indirect

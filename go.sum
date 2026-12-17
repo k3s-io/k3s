@@ -1150,8 +1150,8 @@ github.com/k3s-io/etcd/server/v3 v3.7.4-k3s1 h1:JqAsy277LiQIDi2bpoC9raecM0OucP5p
 github.com/k3s-io/etcd/server/v3 v3.7.4-k3s1/go.mod h1:DPeTpXLMvAQ24r+uGSe1Ah3tjUpEL4jpzXHRoIRlirU=
 github.com/k3s-io/helm-controller v0.17.11 h1:c1Q2ADqppZ2dy6cJE2q9LdsD891HaLE0/Qaxm5rasRc=
 github.com/k3s-io/helm-controller v0.17.11/go.mod h1:IANL8rEJ4jeLG5tDDrAkHa9jhqZA6zyUikiQEXFEVks=
-github.com/k3s-io/kine v0.17.9 h1:x5rMyvxsDf/G9FTnEafPfsa8OgFvFKjLNjsRNHCjuJQ=
-github.com/k3s-io/kine v0.17.9/go.mod h1:PPz7exIU7bqU44EL6qpP9n2ko81UE2sY2avDMUTbqdw=
+github.com/k3s-io/kine v0.18.0 h1:IVWbE4ZHD1h/MdRlhr2mWv4Z6qMuqYwoZsnGe6mC4zc=
+github.com/k3s-io/kine v0.18.0/go.mod h1:LntR2HuIk2n0njh4410f0j7T3+5lXIdyl3Nu3gEPNOM=
 github.com/k3s-io/klog/v2 v2.140.0-k3s1 h1:Z6S9oqaxcKtLaTcQNgWsaZNE5a+qJmCrTI+Lahor4X8=
 github.com/k3s-io/klog/v2 v2.140.0-k3s1/go.mod h1:o+/RWfJ6PwpnFn7OyAG3QnO47BFsymfEfrz6XyYSSp0=
 github.com/k3s-io/kube-router/v2 v2.12.1-k3s1 h1:T3OFVs12A+1xbLXnudrfg0DOgNlx4jWeqaAJeaMjWO8=
@@ -1723,8 +1723,8 @@ github.com/tchap/go-patricia/v2 v2.3.3 h1:xfNEsODumaEcCcY3gI0hYPZ/PcpVv5ju6RMAhg
 github.com/tchap/go-patricia/v2 v2.3.3/go.mod h1:VZRHKAb53DLaG+nA9EaYYiaEx6YztwDlLElMsnSHD4k=
 github.com/tetratelabs/wazero v1.11.0 h1:+gKemEuKCTevU4d7ZTzlsvgd1uaToIDtlQlmNbwqYhA=
 github.com/tetratelabs/wazero v1.11.0/go.mod h1:eV28rsN8Q+xwjogd7f4/Pp4xFxO7uOGbLcD/LzB1wiU=
-github.com/tidwall/btree v1.8.2 h1:mTY5iM4UTh2e80TG7RHDQQmnAY3xGNQA/DbU0olkhkA=
-github.com/tidwall/btree v1.8.2/go.mod h1:jBbTdUWhSZClZWoDg54VnvV7/54modSOzDN7VXftj1A=
+github.com/tidwall/btree/v2 v2.0.0 h1:OLfPRrwebFCBeqeMNZnOmY3RDf3ZcX6mQrWXiOEunfw=
+github.com/tidwall/btree/v2 v2.0.0/go.mod h1:9TpZnRbf1e8O5R0TuuSl8GXpPWDPwZACIXIJZfEr4M0=
 github.com/tidwall/gjson v1.18.0 h1:FIDeeyB800efLX89e5a8Y0BNH+LOngJyGrIWxG2FKQY=
 github.com/tidwall/gjson v1.18.0/go.mod h1:/wbyibRr2FHMks5tjHJ5F8dMZh3AcwJEMf5vlfC0lxk=
 github.com/tidwall/match v1.1.1 h1:+Ho715JplO36QYgwN9PGYNhgZvoUSc9X2c80KVTi+GA=
