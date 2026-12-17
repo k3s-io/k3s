@@ -15,7 +15,7 @@ import (
 	"github.com/spegel-org/spegel/pkg/store"
 )
 
-func TestRegistryTagResolution(t *testing.T) {
+func Test_UnitRegistryTagResolution(t *testing.T) {
 	const host = "registry.example:5000"
 	manifest := digest.FromString("manifest")
 	layer := digest.FromString("layer")
@@ -91,7 +91,7 @@ func (p tagTestProvider) Descriptor(_ context.Context, dgst digest.Digest) (stor
 	return store.Descriptor{Digest: dgst, MediaType: mediaType, Size: 1}, nil
 }
 
-func TestDigestOnlyRouterSync(t *testing.T) {
+func Test_UnitDigestOnlyRouterSync(t *testing.T) {
 	const initialTag = "registry.example:5000/test/image:mainline"
 	const liveTag = "registry.example:5000/test/image:latest"
 	manifest := digest.FromString("manifest")
