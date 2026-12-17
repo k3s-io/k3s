@@ -5,7 +5,6 @@ metadata:
   name: gateway-api-crd
   namespace: kube-system
 spec:
-  forceConflicts: true
   failurePolicy: retry
   takeOwnership: true
   chart: https://%{KUBERNETES_API}%/static/charts/gateway-api-crd-1.7.1.tgz
