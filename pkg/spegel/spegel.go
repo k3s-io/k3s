@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"time"
@@ -58,9 +57,6 @@ var (
 	P2pMulAddrAnnotation = "p2p." + version.Program + ".cattle.io/node-addresses"
 	P2pEnabledLabel      = "p2p." + version.Program + ".cattle.io/enabled"
 	P2pPortEnv           = version.ProgramUpper + "_P2P_PORT"
-	P2pEnableLatestEnv   = version.ProgramUpper + "_P2P_ENABLE_LATEST"
-
-	resolveLatestTag = false
 
 	wildcardRegistries = []string{"_default", "*"}
 
@@ -150,9 +146,8 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 	if regFilter != nil {
 		filters = append(filters, *regFilter)
 	}
-	if !resolveLatestTag {
-		filters = append(filters, oci.RegexFilter{Regex: regexp.MustCompile(`:latest$`)})
-	}
+	tags := tagFilterFromEnv()
+	filters = append(filters, tags)
 
 	logrus.Infof("Starting distributed registry mirror at https://%s:%d/v2 for registries %v",
 		c.ExternalAddress, c.RegistryPort, registries)
@@ -222,15 +217,6 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 		return errors.WithMessage(err, "failed to create peerstore")
 	}
 
-	// get latest tag configuration override
-	if env := os.Getenv(P2pEnableLatestEnv); env != "" {
-		if b, err := strconv.ParseBool(env); err != nil {
-			logrus.Warnf("Invalid %s value; using default %v", P2pEnableLatestEnv, resolveLatestTag)
-		} else {
-			resolveLatestTag = b
-		}
-	}
-
 	// get port and start p2p router
 	routerPort := defaultRouterPort
 	if env := os.Getenv(P2pPortEnv); env != "" {
@@ -286,6 +272,10 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 	}
 
 	// Track images available in containerd and publish via p2p router
+	var syncRouter routing.Router = c.router
+	if !tags.enableTags {
+		syncRouter = digestOnlyRouter{Router: c.router}
+	}
 	go func() {
 		defer ociStore.Close()
 		<-criReadyChan
@@ -294,7 +284,7 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 			if err := ociStore.Start(); err != nil {
 				logrus.Errorf("Failed to start deferred OCI store: %v", err)
 			} else {
-				err := routing.Sync(ctx, c.router, ociStore)
+				err := routing.Sync(ctx, syncRouter, ociStore)
 				if errors.Is(err, context.Canceled) {
 					return
 				}
