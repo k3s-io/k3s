@@ -18,6 +18,7 @@ import (
 	"github.com/k3s-io/k3s/pkg/server/handlers"
 	"github.com/k3s-io/k3s/pkg/util/errors"
 	"github.com/k3s-io/k3s/pkg/version"
+	"github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v2"
 	"k8s.io/utils/ptr"
 )
@@ -149,6 +150,8 @@ func Status(app *cli.Context) error {
 	return nil
 }
 
+// TODO: Deprecation of old prepare, rotate, and reencrypt commands
+// change to fatal error in v1.39, remove completely in v1.40
 func Prepare(app *cli.Context) error {
 	if err := cmds.InitLogging(); err != nil {
 		return err
@@ -157,6 +160,7 @@ func Prepare(app *cli.Context) error {
 	if err != nil {
 		return err
 	}
+	logrus.Warn("The secrets-encrypt prepare command is deprecated and will be removed in v1.40, use the 'secrets-encrypt rotate-keys' command instead")
 	b, err := json.Marshal(handlers.EncryptionRequest{
 		Stage: ptr.To(secretsencrypt.EncryptionPrepare),
 		Force: cmds.ServerConfig.EncryptForce,
@@ -179,6 +183,7 @@ func Rotate(app *cli.Context) error {
 	if err != nil {
 		return err
 	}
+	logrus.Warn("The secrets-encrypt rotate command is deprecated and will be removed in v1.40, use the 'secrets-encrypt rotate-keys' command instead")
 	b, err := json.Marshal(handlers.EncryptionRequest{
 		Stage: ptr.To(secretsencrypt.EncryptionRotate),
 		Force: cmds.ServerConfig.EncryptForce,
@@ -201,6 +206,7 @@ func Reencrypt(app *cli.Context) error {
 	if err != nil {
 		return err
 	}
+	logrus.Warn("The secrets-encrypt reencrypt command is deprecated and will be removed in v1.40, use the 'secrets-encrypt rotate-keys' command instead")
 	b, err := json.Marshal(handlers.EncryptionRequest{
 		Stage: ptr.To(secretsencrypt.EncryptionReencryptActive),
 		Force: cmds.ServerConfig.EncryptForce,
