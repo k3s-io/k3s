@@ -126,7 +126,7 @@ var (
 	}
 	DockerFlag = &cli.BoolFlag{
 		Name:        "docker",
-		Usage:       "(agent/runtime) (experimental) Use cri-dockerd instead of containerd",
+		Usage:       "(agent/runtime) (deprecated) Use cri-dockerd instead of containerd. Will be removed in v1.39",
 		Destination: &AgentConfig.Docker,
 	}
 	CRIEndpointFlag = &cli.StringFlag{
