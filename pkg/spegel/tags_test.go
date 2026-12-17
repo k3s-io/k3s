@@ -26,18 +26,24 @@ func Test_UnitRegistryTagResolution(t *testing.T) {
 	}
 
 	for _, tt := range []struct {
-		name, tags, latest         string
-		movingStatus, latestStatus int
+		name, tags, latest, allowlist string
+		movingStatus, latestStatus    int
 	}{
-		{"defaults", "", "", http.StatusOK, http.StatusNotFound},
-		{"latest enabled", "", "true", http.StatusOK, http.StatusOK},
-		{"tags disabled", "false", "", http.StatusNotFound, http.StatusNotFound},
-		{"tags disabled overrides latest", "false", "true", http.StatusNotFound, http.StatusNotFound},
-		{"invalid values use defaults", "invalid", "invalid", http.StatusOK, http.StatusNotFound},
+		{"defaults", "", "", "", http.StatusOK, http.StatusNotFound},
+		{"latest enabled", "", "true", "", http.StatusOK, http.StatusOK},
+		{"tags disabled", "false", "", "", http.StatusNotFound, http.StatusNotFound},
+		{"tags disabled overrides latest", "false", "true", "", http.StatusNotFound, http.StatusNotFound},
+		{"invalid values use defaults", "invalid", "invalid", "", http.StatusOK, http.StatusNotFound},
+		{"allowlist permits one full reference", "", "true", `registry\.example:5000/test/image:mainline`, http.StatusOK, http.StatusNotFound},
+		{"allowlist rejects substring matches", "", "true", "mainline", http.StatusNotFound, http.StatusNotFound},
+		{"disabled overrides allowlist", "false", "true", ".*", http.StatusNotFound, http.StatusNotFound},
+		{"allowlist respects latest default", "", "", ".*", http.StatusOK, http.StatusNotFound},
+		{"invalid allowlist disables tags", "", "true", "[", http.StatusNotFound, http.StatusNotFound},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv(P2pEnableTagsEnv, tt.tags)
 			t.Setenv(P2pEnableLatestEnv, tt.latest)
+			t.Setenv(P2pTagAllowlistEnv, tt.allowlist)
 			// A nil router makes any unexpected peer lookup fail the test.
 			reg, err := registry.NewRegistry(provider, nil, registry.WithRegistryFilters([]oci.Filter{*whitelist, tagFilterFromEnv()}))
 			if err != nil {
@@ -112,7 +118,7 @@ func Test_UnitDigestOnlyRouterSync(t *testing.T) {
 	}
 	router := routing.NewMemoryRouter(map[string][]routing.Peer{}, routing.Peer{Host: "test"})
 	// Sync returns when the event channel closes.
-	_ = routing.Sync(t.Context(), digestOnlyRouter{Router: router}, watcher)
+	_ = routing.Sync(t.Context(), tagFilteringRouter{Router: router}, watcher)
 
 	for _, key := range []string{manifest.String(), layer.String()} {
 		if _, ok := router.Get(key); !ok {
@@ -133,4 +139,31 @@ type tagTestWatcher struct {
 
 func (w tagTestWatcher) Watch(context.Context) ([]store.Event, <-chan store.Event, error) {
 	return w.initial, w.events, nil
+}
+
+func Test_UnitSelectiveTagRouting(t *testing.T) {
+	const initialTag = "registry.example:5000/test/image:v1"
+	const liveTag = "registry.example:5000/test/image:v2"
+	const rejectedTag = "registry.example:5000/other/image:v2"
+	t.Setenv(P2pEnableTagsEnv, "true")
+	t.Setenv(P2pEnableLatestEnv, "true")
+	t.Setenv(P2pTagAllowlistEnv, `registry\.example:5000/test/image:v[0-9]+`)
+	layer := digest.FromString("layer")
+	events := make(chan store.Event, 3)
+	events <- store.Event{Type: store.CreateEvent, Reference: liveTag, Digest: layer}
+	events <- store.Event{Type: store.CreateEvent, Reference: rejectedTag}
+	events <- store.Event{Type: store.DeleteEvent, Reference: initialTag}
+	close(events)
+	watcher := tagTestWatcher{
+		initial: []store.Event{{Type: store.CreateEvent, Reference: initialTag}},
+		events:  events,
+	}
+	router := routing.NewMemoryRouter(map[string][]routing.Peer{}, routing.Peer{Host: "test"})
+	_ = routing.Sync(t.Context(), tagFilteringRouter{Router: router, filter: tagFilterFromEnv()}, watcher)
+
+	for key, want := range map[string]bool{initialTag: false, liveTag: true, rejectedTag: false, layer.String(): true} {
+		if _, got := router.Get(key); got != want {
+			t.Errorf("advertised %s = %v, want %v", key, got, want)
+		}
+	}
 }

@@ -145,6 +145,7 @@ func cleanContainerdHosts(dir string, hosts HostConfigs) error {
 // getHostConfigs merges the registry mirrors/configs into HostConfig template structs
 func getHostConfigs(registry *registries.Registry, noDefaultEndpoint bool, mirrorAddr string) HostConfigs {
 	hosts := map[string]templates.HostConfig{}
+	embeddedPullOnly := mirrorAddr != "" && !spegel.TagResolutionEnabled()
 
 	// create config for default endpoints
 	for host, config := range registry.Configs {
@@ -200,6 +201,7 @@ func getHostConfigs(registry *registries.Registry, noDefaultEndpoint bool, mirro
 					Config:       configForHost(registry.Configs, registryName),
 					Rewrites:     rewrites,
 					OverridePath: override,
+					PullOnly:     url.Host == mirrorAddr && embeddedPullOnly,
 					URL:          url,
 				}
 				if i+1 == len(mirror.Endpoints) && endpointURLEqual(config.Default, &ep) {

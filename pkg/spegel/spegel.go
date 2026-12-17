@@ -272,10 +272,7 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 	}
 
 	// Track images available in containerd and publish via p2p router
-	var syncRouter routing.Router = c.router
-	if !tags.enableTags {
-		syncRouter = digestOnlyRouter{Router: c.router}
-	}
+	syncRouter := tagFilteringRouter{Router: c.router, filter: tags}
 	go func() {
 		defer ociStore.Close()
 		<-criReadyChan
