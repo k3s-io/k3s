@@ -1544,3 +1544,33 @@ func Test_UnitGetHostConfigs(t *testing.T) {
 		})
 	}
 }
+
+func Test_UnitEmbeddedMirrorCapabilities(t *testing.T) {
+	const mirrorAddr = "127.0.0.1:6443"
+	const registryName = "registry.example"
+	registry := &registries.Registry{
+		Mirrors: map[string]registries.Mirror{
+			registryName: {Endpoints: []string{"https://" + mirrorAddr, "https://cache.example"}},
+		},
+	}
+
+	for _, tt := range []struct {
+		name, tags, allowlist, capabilities string
+	}{
+		{"tags disabled", "false", "", `["pull"]`},
+		{"selective tags", "true", `registry\.example/app:v[0-9]+`, `["pull", "resolve"]`},
+		{"invalid allowlist", "true", "[", `["pull"]`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(spegel.P2pEnableTagsEnv, tt.tags)
+			t.Setenv(spegel.P2pTagAllowlistEnv, tt.allowlist)
+			hosts := getHostConfigs(registry, false, mirrorAddr)
+			rendered, err := templates.ParseHostsTemplateFromConfig(templates.HostsTomlTemplate, hosts[registryName])
+			if !assert.NoError(t, err) {
+				return
+			}
+			assert.Contains(t, string(rendered), "[host.\"https://"+mirrorAddr+"/v2\"]\n  capabilities = "+tt.capabilities)
+			assert.Contains(t, string(rendered), "[host.\"https://cache.example/v2\"]\n  capabilities = [\"pull\", \"resolve\"]")
+		})
+	}
+}

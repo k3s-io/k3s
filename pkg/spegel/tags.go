@@ -3,6 +3,7 @@ package spegel
 import (
 	"context"
 	"os"
+	"regexp"
 	"strconv"
 
 	"github.com/k3s-io/k3s/pkg/version"
@@ -16,18 +17,36 @@ var (
 	// P2pEnableTagsEnv controls tag requests and advertisements. When false it also disables latest.
 	P2pEnableTagsEnv   = version.ProgramUpper + "_P2P_ENABLE_TAGS"
 	P2pEnableLatestEnv = version.ProgramUpper + "_P2P_ENABLE_LATEST"
+	// P2pTagAllowlistEnv optionally matches full registry/repository:tag references.
+	P2pTagAllowlistEnv = version.ProgramUpper + "_P2P_TAG_ALLOWLIST"
 )
 
 type tagFilter struct {
 	enableTags   bool
 	enableLatest bool
+	allowlist    *regexp.Regexp
 }
 
 func tagFilterFromEnv() tagFilter {
-	return tagFilter{
+	filter := tagFilter{
 		enableTags:   p2pBoolEnv(P2pEnableTagsEnv, true),
 		enableLatest: p2pBoolEnv(P2pEnableLatestEnv, false),
 	}
+	if value := os.Getenv(P2pTagAllowlistEnv); value != "" && filter.enableTags {
+		pattern, err := regexp.Compile("^(?:" + value + ")$")
+		if err != nil {
+			logrus.Warnf("Invalid %s expression; disabling embedded registry tag resolution: %v", P2pTagAllowlistEnv, err)
+			filter.enableTags = false
+		}
+		filter.allowlist = pattern
+	}
+	return filter
+}
+
+// TagResolutionEnabled reports whether containerd can use the embedded mirror for tags.
+// Containerd capabilities apply to the entire endpoint; Spegel filters individual tags.
+func TagResolutionEnabled() bool {
+	return tagFilterFromEnv().enableTags
 }
 
 func p2pBoolEnv(name string, defaultValue bool) bool {
@@ -41,30 +60,38 @@ func p2pBoolEnv(name string, defaultValue bool) bool {
 }
 
 func (f tagFilter) Matches(ref oci.Reference) bool {
-	return ref.Tag != "" && (!f.enableTags || (ref.Tag == oci.DefaultTag && !f.enableLatest))
+	if ref.Tag == "" || ref.Digest != "" {
+		return false
+	}
+	return !f.enableTags || (ref.Tag == oci.DefaultTag && !f.enableLatest) ||
+		(f.allowlist != nil && !f.allowlist.MatchString(ref.String()))
 }
 
-// Spegel v0.8.3 applies containerd filters to the initial image list, but
-// live image events can still produce tag keys. Filter both kinds of updates
-// sent by routing.Sync when tag sharing is disabled.
-type digestOnlyRouter struct {
+// Spegel's containerd filters cover the initial list. Apply the same policy to
+// routing keys from live image events so excluded tags are never advertised.
+type tagFilteringRouter struct {
 	routing.Router
+	filter tagFilter
 }
 
-func (r digestOnlyRouter) Advertise(ctx context.Context, keys []string) error {
-	return r.Router.Advertise(ctx, digestKeys(keys))
+func (r tagFilteringRouter) Advertise(ctx context.Context, keys []string) error {
+	return r.Router.Advertise(ctx, r.allowedKeys(keys))
 }
 
-func (r digestOnlyRouter) Withdraw(ctx context.Context, keys []string) error {
-	return r.Router.Withdraw(ctx, digestKeys(keys))
+func (r tagFilteringRouter) Withdraw(ctx context.Context, keys []string) error {
+	return r.Router.Withdraw(ctx, r.allowedKeys(keys))
 }
 
-func digestKeys(keys []string) []string {
-	var digests []string
+func (r tagFilteringRouter) allowedKeys(keys []string) []string {
+	var allowed []string
 	for _, key := range keys {
 		if _, err := digest.Parse(key); err == nil {
-			digests = append(digests, key)
+			allowed = append(allowed, key)
+			continue
+		}
+		if image, err := oci.ParseImage(key, oci.AllowTagOnly()); err == nil && !r.filter.Matches(image.Reference) {
+			allowed = append(allowed, key)
 		}
 	}
-	return digests
+	return allowed
 }
