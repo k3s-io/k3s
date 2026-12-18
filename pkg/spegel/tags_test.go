@@ -38,6 +38,9 @@ func Test_UnitRegistryTagResolution(t *testing.T) {
 		{"allowlist rejects substring matches", "", "true", "mainline", http.StatusNotFound, http.StatusNotFound},
 		{"disabled overrides allowlist", "false", "true", ".*", http.StatusNotFound, http.StatusNotFound},
 		{"allowlist respects latest default", "", "", ".*", http.StatusOK, http.StatusNotFound},
+		{"unbalanced group", "", "true", "mainline)|latest(?:", http.StatusNotFound, http.StatusNotFound},
+		{"literal to end", "", "true", `\Qregistry.example:5000/test/image:mainline`, http.StatusOK, http.StatusNotFound},
+		{"shorter alternative first", "", "true", `registry[.]example:5000/test/image:(main|mainline)`, http.StatusOK, http.StatusNotFound},
 		{"invalid allowlist disables tags", "", "true", "[", http.StatusNotFound, http.StatusNotFound},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -118,7 +121,7 @@ func Test_UnitDigestOnlyRouterSync(t *testing.T) {
 	}
 	router := routing.NewMemoryRouter(map[string][]routing.Peer{}, routing.Peer{Host: "test"})
 	// Sync returns when the event channel closes.
-	_ = routing.Sync(t.Context(), tagFilteringRouter{Router: router}, watcher)
+	_ = routing.Sync(t.Context(), tagFilteringRouter{Router: router, filters: []oci.Filter{tagFilter{}}}, watcher)
 
 	for _, key := range []string{manifest.String(), layer.String()} {
 		if _, ok := router.Get(key); !ok {
@@ -144,14 +147,16 @@ func (w tagTestWatcher) Watch(context.Context) ([]store.Event, <-chan store.Even
 func Test_UnitSelectiveTagRouting(t *testing.T) {
 	const initialTag = "registry.example:5000/test/image:v1"
 	const liveTag = "registry.example:5000/test/image:v2"
+	const foreignTag = "other.example:5000/test/image:v2"
 	const rejectedTag = "registry.example:5000/other/image:v2"
 	t.Setenv(P2pEnableTagsEnv, "true")
 	t.Setenv(P2pEnableLatestEnv, "true")
-	t.Setenv(P2pTagAllowlistEnv, `registry\.example:5000/test/image:v[0-9]+`)
+	t.Setenv(P2pTagAllowlistEnv, `.*:5000/test/image:v[0-9]+`)
 	layer := digest.FromString("layer")
-	events := make(chan store.Event, 3)
+	events := make(chan store.Event, 4)
 	events <- store.Event{Type: store.CreateEvent, Reference: liveTag, Digest: layer}
 	events <- store.Event{Type: store.CreateEvent, Reference: rejectedTag}
+	events <- store.Event{Type: store.CreateEvent, Reference: foreignTag}
 	events <- store.Event{Type: store.DeleteEvent, Reference: initialTag}
 	close(events)
 	watcher := tagTestWatcher{
@@ -159,9 +164,13 @@ func Test_UnitSelectiveTagRouting(t *testing.T) {
 		events:  events,
 	}
 	router := routing.NewMemoryRouter(map[string][]routing.Peer{}, routing.Peer{Host: "test"})
-	_ = routing.Sync(t.Context(), tagFilteringRouter{Router: router, filter: tagFilterFromEnv()}, watcher)
+	filters := []oci.Filter{
+		oci.RegistryWhitelistFilter{Whitelist: []string{"registry.example:5000"}},
+		tagFilterFromEnv(),
+	}
+	_ = routing.Sync(t.Context(), tagFilteringRouter{Router: router, filters: filters}, watcher)
 
-	for key, want := range map[string]bool{initialTag: false, liveTag: true, rejectedTag: false, layer.String(): true} {
+	for key, want := range map[string]bool{initialTag: false, liveTag: true, rejectedTag: false, foreignTag: false, layer.String(): true} {
 		if _, got := router.Get(key); got != want {
 			t.Errorf("advertised %s = %v, want %v", key, got, want)
 		}

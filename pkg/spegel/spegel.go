@@ -146,8 +146,7 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 	if regFilter != nil {
 		filters = append(filters, *regFilter)
 	}
-	tags := tagFilterFromEnv()
-	filters = append(filters, tags)
+	filters = append(filters, tagFilterFromEnv())
 
 	logrus.Infof("Starting distributed registry mirror at https://%s:%d/v2 for registries %v",
 		c.ExternalAddress, c.RegistryPort, registries)
@@ -272,7 +271,7 @@ func (c *Config) Start(ctx context.Context, nodeConfig *config.Node, criReadyCha
 	}
 
 	// Track images available in containerd and publish via p2p router
-	syncRouter := tagFilteringRouter{Router: c.router, filter: tags}
+	syncRouter := tagFilteringRouter{Router: c.router, filters: filters}
 	go func() {
 		defer ociStore.Close()
 		<-criReadyChan
