@@ -8,13 +8,12 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/k3s-io/k3s/pkg/clientaccess"
 	"github.com/k3s-io/k3s/pkg/cluster"
 	"github.com/k3s-io/k3s/pkg/daemons/config"
-	"github.com/k3s-io/k3s/pkg/passwd"
 	"github.com/k3s-io/k3s/pkg/util"
-	"github.com/k3s-io/k3s/pkg/version"
 	"github.com/sirupsen/logrus"
 )
 
@@ -66,12 +65,8 @@ func WriteToken(token, file, certs string) error {
 }
 
 func tokenRotate(ctx context.Context, control *config.Control, newToken string) error {
-	passwd, err := passwd.Read(control.Runtime.PasswdFile)
-	if err != nil {
-		return err
-	}
-
-	oldToken, found := passwd.Pass("server")
+	var err error
+	_, oldToken, found := strings.Cut(control.Runtime.ServerToken, ":")
 	if !found {
 		return errors.New("server token not found")
 	}
@@ -86,19 +81,10 @@ func tokenRotate(ctx context.Context, control *config.Control, newToken string) 
 		return err
 	}
 
-	if err := passwd.EnsureUser("server", version.Program+":server", newToken); err != nil {
-		return err
-	}
-
-	// If the agent token is the same a server, we need to change both
-	if agentToken, found := passwd.Pass("node"); found && agentToken == oldToken && control.AgentToken == "" {
-		if err := passwd.EnsureUser("node", version.Program+":agent", newToken); err != nil {
+	if _, err := os.Stat(control.Runtime.PasswdFile); err == nil {
+		if err := os.WriteFile(control.Runtime.PasswdFile, nil, 0600); err != nil {
 			return err
 		}
-	}
-
-	if err := passwd.Write(control.Runtime.PasswdFile); err != nil {
-		return err
 	}
 
 	serverTokenFile := filepath.Join(control.DataDir, "token")

@@ -27,7 +27,9 @@ func ReadFromDisk(w io.Writer, bootstrap *config.ControlRuntimeBootstrap) error 
 		}
 		info, err := os.Stat(path)
 		if err != nil {
-			logrus.Warnf("failed to stat %s: %v", pathKey, err)
+			if !os.IsNotExist(err) {
+				logrus.Warnf("Bootstrap data reader failed to stat %s: %v", pathKey, err)
+			}
 			continue
 		}
 
