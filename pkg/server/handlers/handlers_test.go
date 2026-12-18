@@ -1646,10 +1646,7 @@ func getCorelessControl(t *testing.T) (*config.Control, context.CancelFunc) {
 	os.WriteFile(nodePasswordFile, []byte("password"), 0644)
 
 	// add authenticator
-	auth, err := authenticator.FromArgs([]string{
-		"--basic-auth-file=" + control.Runtime.PasswdFile,
-		"--client-ca-file=" + control.Runtime.ClientCA,
-	})
+	auth, err := authenticator.FromConfig(control)
 	g.Expect(err).ToNot(HaveOccurred())
 	control.Runtime.Authenticator = auth
 
@@ -1682,10 +1679,7 @@ func getCorelessAgentlessControl(t *testing.T) (*config.Control, context.CancelF
 	control.DisableAgent = true
 
 	// add authenticator
-	auth, err := authenticator.FromArgs([]string{
-		"--basic-auth-file=" + control.Runtime.PasswdFile,
-		"--client-ca-file=" + control.Runtime.ClientCA,
-	})
+	auth, err := authenticator.FromConfig(control)
 	g.Expect(err).ToNot(HaveOccurred())
 	control.Runtime.Authenticator = auth
 
@@ -1754,10 +1748,7 @@ func getMockedControl(t *testing.T) (*config.Control, context.CancelFunc) {
 	g.Expect(err).ToNot(HaveOccurred())
 
 	// add authenticator
-	auth, err := authenticator.FromArgs([]string{
-		"--basic-auth-file=" + control.Runtime.PasswdFile,
-		"--client-ca-file=" + control.Runtime.ClientCA,
-	})
+	auth, err := authenticator.FromConfig(control)
 	g.Expect(err).ToNot(HaveOccurred())
 	control.Runtime.Authenticator = auth
 
