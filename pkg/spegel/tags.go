@@ -33,10 +33,13 @@ func tagFilterFromEnv() tagFilter {
 		enableLatest: p2pBoolEnv(P2pEnableLatestEnv, false),
 	}
 	if value := os.Getenv(P2pTagAllowlistEnv); value != "" && filter.enableTags {
-		pattern, err := regexp.Compile("^(?:" + value + ")$")
+		pattern, err := regexp.Compile(value)
 		if err != nil {
 			logrus.Warnf("Invalid %s expression; disabling embedded registry tag resolution: %v", P2pTagAllowlistEnv, err)
 			filter.enableTags = false
+		} else {
+			// Prefer a complete match even if an earlier alternative matches a prefix.
+			pattern.Longest()
 		}
 		filter.allowlist = pattern
 	}
@@ -63,15 +66,21 @@ func (f tagFilter) Matches(ref oci.Reference) bool {
 	if ref.Tag == "" || ref.Digest != "" {
 		return false
 	}
-	return !f.enableTags || (ref.Tag == oci.DefaultTag && !f.enableLatest) ||
-		(f.allowlist != nil && !f.allowlist.MatchString(ref.String()))
+	if !f.enableTags || (ref.Tag == oci.DefaultTag && !f.enableLatest) {
+		return true
+	}
+	if f.allowlist == nil {
+		return false
+	}
+	name := ref.String()
+	return f.allowlist.FindString(name) != name
 }
 
 // Spegel's containerd filters cover the initial list. Apply the same policy to
 // routing keys from live image events so excluded tags are never advertised.
 type tagFilteringRouter struct {
 	routing.Router
-	filter tagFilter
+	filters []oci.Filter
 }
 
 func (r tagFilteringRouter) Advertise(ctx context.Context, keys []string) error {
@@ -89,7 +98,7 @@ func (r tagFilteringRouter) allowedKeys(keys []string) []string {
 			allowed = append(allowed, key)
 			continue
 		}
-		if image, err := oci.ParseImage(key, oci.AllowTagOnly()); err == nil && !r.filter.Matches(image.Reference) {
+		if image, err := oci.ParseImage(key, oci.AllowTagOnly()); err == nil && !oci.MatchesFilter(image.Reference, r.filters) {
 			allowed = append(allowed, key)
 		}
 	}
