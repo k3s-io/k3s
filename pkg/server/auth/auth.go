@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/k3s-io/k3s/pkg/daemons/config"
@@ -124,13 +125,22 @@ func Delegated(clientCA, kubeConfig string, config *server.Config) mux.Middlewar
 	// and metrics) are handled by core Kubernetes RBAC via delegated auth SubjectAccessReview.
 	// We use this instead of setting authz.AlwaysAllowPaths as AlwaysAllowPaths also allows
 	// access to unauthenticated users, even if authn.Anonymous is disabled.
-	registryAuth, err := NewNonResourceGroupAuthorizer(user.AllAuthenticated, "/v1-"+version.Program+"/p2p", "/v2/*")
+	// Registry content is only served to the user that containerd and the embedded registry
+	// authenticate as, and to members of the embedded registry group; no certificate issued
+	// by K3s is a member of this group. Peer info is only served to nodes.
+	// Any other user must be granted access to these paths via RBAC.
+	registryAuth, err := NewNonResourceAuthorizer(canAccessRegistry, "/v2/*")
 	if err != nil {
-		logrus.Fatalf("Failed to create group authorizer: %v", err)
+		logrus.Fatalf("Failed to create registry authorizer: %v", err)
+	}
+	peerAuth, err := NewNonResourceAuthorizer(isNode, "/v1-"+version.Program+"/p2p")
+	if err != nil {
+		logrus.Fatalf("Failed to create peer info authorizer: %v", err)
 	}
 
 	config.Authorization.Authorizer, err = union.New(
 		union.NamedAuthorizer{AuthorizerName: "registry", Authorizer: registryAuth},
+		union.NamedAuthorizer{AuthorizerName: "peer", Authorizer: peerAuth},
 		union.NamedAuthorizer{AuthorizerName: "core", Authorizer: config.Authorization.Authorizer},
 	)
 	if err != nil {
@@ -161,9 +171,26 @@ func MaxInFlight(nonMutatingLimit, mutatingLimit int) mux.MiddlewareFunc {
 	}
 }
 
-// NewNonResourceGroupAuthorizer returns an authorizer that allows the group to access
-// the specified non-resource paths.
-func NewNonResourceGroupAuthorizer(group string, allowPaths ...string) (authorizer.Authorizer, error) {
+// canAccessRegistry returns true for the user of the client certificate used by containerd and
+// the embedded registry, and for members of the embedded registry group.
+func canAccessRegistry(u user.Info) bool {
+	if u.GetName() == "system:"+version.Program+"-controller" {
+		return true
+	}
+	if slices.Contains(u.GetGroups(), version.Program+":embedded-registry") {
+		return true
+	}
+	return false
+}
+
+// isNode returns true for members of the nodes group.
+func isNode(u user.Info) bool {
+	return slices.Contains(u.GetGroups(), user.NodesGroup)
+}
+
+// NewNonResourceAuthorizer returns an authorizer that allows users for which the
+// match function returns true to access the specified non-resource paths.
+func NewNonResourceAuthorizer(match func(user.Info) bool, allowPaths ...string) (authorizer.Authorizer, error) {
 	prefixes := []string{}
 	paths := sets.New[string]()
 	for _, p := range allowPaths {
@@ -192,7 +219,7 @@ func NewNonResourceGroupAuthorizer(group string, allowPaths ...string) (authoriz
 			return authorizer.DecisionNoOpinion, "", nil
 		}
 
-		if sets.New(user.GetGroups()...).Has(group) {
+		if match(user) {
 			path := strings.TrimPrefix(a.GetPath(), "/")
 			if paths.Has(path) {
 				return authorizer.DecisionAllow, "", nil
