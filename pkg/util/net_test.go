@@ -80,3 +80,35 @@ func Test_UnitParseStringSliceToIPs(t *testing.T) {
 		)
 	}
 }
+
+func Test_UnitParsePortProtocols(t *testing.T) {
+	tests := []struct {
+		name    string
+		arg     []string
+		want    []string
+		wantErr bool
+	}{
+		{name: "nil slice returns no ports", arg: nil, want: nil},
+		{name: "empty values are skipped", arg: []string{""}, want: nil},
+		{name: "protocol defaults to TCP", arg: []string{"6443"}, want: []string{"6443/TCP"}},
+		{name: "protocol is converted to upper case", arg: []string{"8472/udp", "6443/Tcp", "38412/sctp"}, want: []string{"38412/SCTP", "6443/TCP", "8472/UDP"}},
+		{name: "duplicates are removed", arg: []string{"6443", "6443/tcp", "6443/TCP"}, want: []string{"6443/TCP"}},
+		{name: "port zero is rejected", arg: []string{"0/TCP"}, wantErr: true},
+		{name: "port above 65535 is rejected", arg: []string{"65536"}, wantErr: true},
+		{name: "port name is rejected", arg: []string{"https/TCP"}, wantErr: true},
+		{name: "port range is rejected", arg: []string{"6443-6444/TCP"}, wantErr: true},
+		{name: "unknown protocol is rejected", arg: []string{"6443/icmp"}, wantErr: true},
+		{name: "missing protocol after separator is rejected", arg: []string{"6443/"}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ParsePortProtocols(tt.arg)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ParsePortProtocols() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("ParsePortProtocols() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

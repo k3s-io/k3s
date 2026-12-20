@@ -39,6 +39,8 @@ type Config struct {
 	// RejectDuplicateNodeAddresses makes the node controller refuse to set node addresses
 	// that another node already reports.
 	RejectDuplicateNodeAddresses bool `json:"rejectDuplicateNodeAddresses"`
+	// LBBlockedPorts lists ports in "port/PROTOCOL" format that cannot be used by LoadBalancer Services.
+	LBBlockedPorts []string `json:"lbBlockedPorts"`
 }
 
 type k3s struct {
