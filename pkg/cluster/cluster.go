@@ -228,13 +228,20 @@ func (c *Cluster) startStorage(ctx context.Context, bootstrap bool) error {
 func (c *Cluster) setupKinePeering() {
 	if strings.HasPrefix(c.config.Datastore.Endpoint, "t4://") {
 		address := c.config.BindAddressOrLoopback(true, true) + ":3380"
-		c.config.Datastore.PeerConfig.AdvertiseAddress = address
-		c.config.Datastore.PeerConfig.BindAddress = address
 		if c.config.KineTLS {
 			c.config.Datastore.BackendTLSConfig.CAFile = c.config.Runtime.ETCDPeerCA
 			c.config.Datastore.BackendTLSConfig.CertFile = c.config.Runtime.PeerServerClientETCDCert
 			c.config.Datastore.BackendTLSConfig.KeyFile = c.config.Runtime.PeerServerClientETCDKey
 		}
+		if tlsConfig := c.config.Datastore.BackendTLSConfig; tlsConfig.CAFile == "" && tlsConfig.CertFile == "" && tlsConfig.KeyFile == "" {
+			// without certs the peer listener does not authenticate clients, so do not expose it to the network
+			if c.config.Datastore.S3Config.Bucket != "" {
+				logrus.Warn("T4 peer listener is only available on loopback without TLS; set --kine-tls to run multiple servers")
+			}
+			address = c.config.Loopback(true) + ":3380"
+		}
+		c.config.Datastore.PeerConfig.AdvertiseAddress = address
+		c.config.Datastore.PeerConfig.BindAddress = address
 	}
 }
 
