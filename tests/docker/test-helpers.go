@@ -306,7 +306,7 @@ func (config *TestConfig) setupDatabase(startDB bool) (string, error) {
 		joinFlag = "--datastore-endpoint='postgres://root:docker@172.17.0.1:5432/k3s'"
 	case "t4":
 		startCmd = "docker run -d --name t4 -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=test-bucket -e debug=true -p 9090:9090 -p 9191:9191 -t mirror.gcr.io/adobe/s3mock:5.0.0"
-		joinFlag = "--datastore-endpoint=t4:// --etcd-s3-endpoint=http://172.17.0.1:9090 --etcd-s3-bucket=test-bucket --etcd-s3-access-key=access-key --etcd-s3-secret-key=secret-key"
+		joinFlag = "--datastore-endpoint=t4:// --kine-tls --etcd-s3-endpoint=http://172.17.0.1:9090 --etcd-s3-bucket=test-bucket --etcd-s3-access-key=access-key --etcd-s3-secret-key=secret-key"
 	case "etcd":
 		if startDB {
 			joinFlag = "--cluster-init"
