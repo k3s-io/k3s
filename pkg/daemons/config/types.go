@@ -225,6 +225,8 @@ type Control struct {
 	DisableServiceLB         bool
 	Rootless                 bool
 	ServiceLBNamespace       string
+	// ServiceLBBlockedPorts lists ports in "port/PROTOCOL" format that ServiceLB will not expose.
+	ServiceLBBlockedPorts []string
 
 	// RejectDuplicateNodeAddresses refuses kubelet serving certificates and node addresses
 	// for nodes whose IPs are already reported by another node.

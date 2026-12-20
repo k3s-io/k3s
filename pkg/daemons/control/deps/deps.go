@@ -898,6 +898,7 @@ func genCloudConfig(controlConfig *config.Control) error {
 		LBDefaultPriorityClassName: cloudprovider.DefaultLBPriorityClassName,
 		LBEnabled:                  !controlConfig.DisableServiceLB,
 		LBNamespace:                controlConfig.ServiceLBNamespace,
+		LBBlockedPorts:             controlConfig.ServiceLBBlockedPorts,
 		LBImage:                    cloudprovider.DefaultLBImage,
 		Rootless:                   controlConfig.Rootless,
 		NodeEnabled:                !controlConfig.DisableCCM,

@@ -117,6 +117,7 @@ type Server struct {
 	EtcdS3Timeout            time.Duration
 	EtcdS3Insecure           bool
 	ServiceLBNamespace       string
+	ServiceLBBlockedPorts    cli.StringSlice
 
 	NodeRegistrationRestrictions cli.StringSlice
 }
@@ -280,6 +281,11 @@ var ServerFlags = []cli.Flag{
 		Usage:       "(networking) Namespace of the pods for the servicelb component",
 		Destination: &ServerConfig.ServiceLBNamespace,
 		Value:       "kube-system",
+	},
+	&cli.StringSliceFlag{
+		Name:        "servicelb-blocked-ports",
+		Usage:       "(networking) Ports that the servicelb component will not expose, in port/protocol format; protocol defaults to TCP",
+		Destination: &ServerConfig.ServiceLBBlockedPorts,
 	},
 	&cli.StringSliceFlag{
 		Name:        "node-registration-restrictions",

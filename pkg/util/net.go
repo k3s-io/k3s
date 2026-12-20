@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -211,6 +213,32 @@ func ParseStringSliceToIPs(s []string) ([]net.IP, error) {
 	}
 
 	return ips, nil
+}
+
+// ParsePortProtocols validates a list of ports in "port[/protocol]" format, and returns
+// them sorted and without duplicates in "port/PROTOCOL" format. The protocol defaults to TCP.
+func ParsePortProtocols(values []string) ([]string, error) {
+	var ports []string
+	for _, value := range values {
+		if value == "" {
+			continue
+		}
+		portStr, protocol, found := strings.Cut(value, "/")
+		if !found {
+			protocol = "TCP"
+		}
+		port, err := strconv.ParseUint(portStr, 10, 16)
+		if err != nil || port == 0 {
+			return nil, fmt.Errorf("invalid port %q", value)
+		}
+		protocol = strings.ToUpper(protocol)
+		if protocol != "TCP" && protocol != "UDP" && protocol != "SCTP" {
+			return nil, fmt.Errorf("invalid protocol %q", value)
+		}
+		ports = append(ports, fmt.Sprintf("%d/%s", port, protocol))
+	}
+	slices.Sort(ports)
+	return slices.Compact(ports), nil
 }
 
 // GetFirstValidIPString returns the first valid address from a list of IP address strings,

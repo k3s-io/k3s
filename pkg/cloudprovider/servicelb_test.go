@@ -15,6 +15,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/tools/record"
 	"k8s.io/client-go/util/workqueue"
+	cloudprovider "k8s.io/cloud-provider"
 )
 
 const (
@@ -542,5 +543,57 @@ func Test_UnitK3s_UpdateNodeStateTreatsDeletingNodeAsDeleted(t *testing.T) {
 	}
 	if _, ok := k.nodeStates["n"]; ok {
 		t.Fatal("a deleting node should be removed from nodeStates")
+	}
+}
+
+// Test_UnitK3s_BlockedPorts confirms that a Service using a blocked port is rejected,
+// and that no node addresses are published as its LoadBalancer status.
+func Test_UnitK3s_BlockedPorts(t *testing.T) {
+	dsIndexer := cache.NewIndexer(cache.MetaNamespaceKeyFunc, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc})
+	k := &k3s{
+		Config:         Config{LBEnabled: true, LBNamespace: DefaultLBNS, LBBlockedPorts: []string{"6443/TCP", "8472/UDP"}},
+		client:         fake.NewClientset(),
+		recorder:       record.NewFakeRecorder(10),
+		daemonsetCache: generic.NewCache[*apps.DaemonSet](dsIndexer, apps.Resource("daemonsets")),
+		workqueue:      workqueue.NewRateLimitingQueue(workqueue.DefaultControllerRateLimiter()),
+	}
+
+	tests := []struct {
+		name string
+		port core.ServicePort
+		want string
+	}{
+		{name: "Blocked TCP port", port: core.ServicePort{Port: 6443, Protocol: core.ProtocolTCP}, want: "6443/TCP"},
+		{name: "Blocked UDP port", port: core.ServicePort{Port: 8472, Protocol: core.ProtocolUDP}, want: "8472/UDP"},
+		{name: "Blocked port number with different protocol", port: core.ServicePort{Port: 8472, Protocol: core.ProtocolTCP}},
+		{name: "Port not on the list", port: core.ServicePort{Port: 443, Protocol: core.ProtocolTCP}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			svc := &core.Service{
+				ObjectMeta: meta.ObjectMeta{Name: "test-service", Namespace: "default", UID: types.UID("0123456789abcdef")},
+				Spec: core.ServiceSpec{
+					Type:  core.ServiceTypeLoadBalancer,
+					Ports: []core.ServicePort{{Port: 80, Protocol: core.ProtocolTCP}, tt.port},
+				},
+			}
+			got, blocked := k.blockedPort(svc)
+			if got != tt.want || blocked != (tt.want != "") {
+				t.Fatalf("blockedPort() = %q, %v, want %q", got, blocked, tt.want)
+			}
+			if !blocked {
+				return
+			}
+			if _, err := k.EnsureLoadBalancer(context.TODO(), "", svc, nil); err == nil || err == cloudprovider.ImplementedElsewhere {
+				t.Errorf("EnsureLoadBalancer() error = %v, want blocked port error", err)
+			}
+			status, err := k.getStatus(svc)
+			if err != nil {
+				t.Fatalf("getStatus() error = %v", err)
+			}
+			if len(status.Ingress) != 0 {
+				t.Errorf("getStatus() ingress = %+v, want none", status.Ingress)
+			}
+		})
 	}
 }

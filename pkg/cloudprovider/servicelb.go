@@ -342,6 +342,10 @@ func (k *k3s) getDaemonSet(svc *core.Service) (*apps.DaemonSet, error) {
 func (k *k3s) getStatus(svc *core.Service) (*core.LoadBalancerStatus, error) {
 	var readyNodes map[string]bool
 
+	if _, ok := k.blockedPort(svc); ok {
+		return &core.LoadBalancerStatus{}, nil
+	}
+
 	if servicehelper.RequestsOnlyLocalTraffic(svc) {
 		readyNodes = map[string]bool{}
 		eps, err := k.endpointsCache.List(svc.Namespace, labels.SelectorFromSet(labels.Set{
@@ -383,6 +387,19 @@ func (k *k3s) getStatus(svc *core.Service) (*core.LoadBalancerStatus, error) {
 	}
 
 	return loadbalancer, nil
+}
+
+// blockedPort returns the first port of the Service that is on the list of blocked ports, if any.
+// Node addresses are not published as LoadBalancer ingress for these ports, as kube-proxy
+// would redirect traffic sent to the node on that port to the Service.
+func (k *k3s) blockedPort(svc *core.Service) (string, bool) {
+	for _, port := range svc.Spec.Ports {
+		key := fmt.Sprintf("%d/%s", port.Port, port.Protocol)
+		if slices.Contains(k.LBBlockedPorts, key) {
+			return key, true
+		}
+	}
+	return "", false
 }
 
 // patchStatus patches the service status. If the status has not changed, this function is a no-op.

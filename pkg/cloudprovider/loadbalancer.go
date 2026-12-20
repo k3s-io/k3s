@@ -2,6 +2,7 @@ package cloudprovider
 
 import (
 	"context"
+	"fmt"
 
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -32,6 +33,17 @@ func (k *k3s) GetLoadBalancerName(ctx context.Context, clusterName string, servi
 // The node list is unused; see the comment on UpdateLoadBalancer for information on why.
 // This is called when the Service is created or changes.
 func (k *k3s) EnsureLoadBalancer(ctx context.Context, clusterName string, service *corev1.Service, nodes []*corev1.Node) (*corev1.LoadBalancerStatus, error) {
+	if port, ok := k.blockedPort(service); ok {
+		// The Service may have been provisioned before the port was blocked. Remove its
+		// DaemonSet, and update its status without waiting for the pods to terminate.
+		if _, err := k.getDaemonSet(service); err == nil {
+			if err := k.deleteDaemonSet(ctx, service); err != nil {
+				return nil, err
+			}
+		}
+		k.workqueue.Add(service.Namespace + "/" + service.Name)
+		return nil, fmt.Errorf("port %s is blocked by the ServiceLB configuration", port)
+	}
 	if err := k.deployDaemonSet(ctx, service); err != nil {
 		return nil, err
 	}

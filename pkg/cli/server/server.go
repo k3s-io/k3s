@@ -163,6 +163,10 @@ func run(app *cli.Context, cfg *cmds.Server, leaderControllers server.CustomCont
 	serverConfig.ControlConfig.HelmJobImage = cfg.HelmJobImage
 	serverConfig.ControlConfig.Rootless = cfg.Rootless
 	serverConfig.ControlConfig.ServiceLBNamespace = cfg.ServiceLBNamespace
+	serverConfig.ControlConfig.ServiceLBBlockedPorts, err = util.ParsePortProtocols(util.SplitStringSlice(cfg.ServiceLBBlockedPorts.Value()))
+	if err != nil {
+		return fmt.Errorf("invalid value for --servicelb-blocked-ports: %w", err)
+	}
 
 	validNodeRestrictions := sets.New("duplicate-address", "all")
 	for _, r := range util.SplitStringSlice(cfg.NodeRegistrationRestrictions.Value()) {
