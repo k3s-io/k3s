@@ -211,6 +211,7 @@ type Control struct {
 	KubeConfigGroup          string
 	KubeConfigName           string
 	HelmJobImage             string
+	HelmJobClusterRole       string
 	DataDir                  string
 	KineTLS                  bool
 	Datastore                endpoint.Config `json:"-"`
