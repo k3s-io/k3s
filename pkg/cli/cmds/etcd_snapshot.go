@@ -145,7 +145,7 @@ var EtcdSnapshotFlags = []cli.Flag{
 	&cli.StringFlag{
 		Name:        "s3-proxy",
 		Aliases:     []string{"etcd-s3-proxy"},
-		Usage:       "(db) Proxy server to use when connecting to S3, overriding any proxy-releated environment variables",
+		Usage:       "(db) Proxy server to use when connecting to S3, overriding any proxy-related environment variables",
 		Destination: &ServerConfig.EtcdS3Proxy,
 	},
 	&cli.StringFlag{
