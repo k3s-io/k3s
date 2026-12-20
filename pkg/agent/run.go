@@ -331,6 +331,14 @@ func createProxyAndValidateToken(ctx context.Context, cfg *cmds.Agent) (proxy.Pr
 	if err := os.MkdirAll(agentDir, 0700); err != nil {
 		return nil, err
 	}
+	// MkdirAll does not change the mode of a directory that already exists
+	if info, err := os.Stat(agentDir); err != nil {
+		return nil, err
+	} else if info.Mode().Perm() != 0700 {
+		if err := os.Chmod(agentDir, 0700); err != nil {
+			return nil, err
+		}
+	}
 
 	_, nodeIPs, err := util.GetHostnameAndIPs(ctx, cfg.NodeName, cfg.NodeIP.Value())
 	if err != nil {
