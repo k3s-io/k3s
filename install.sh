@@ -195,6 +195,21 @@ setup_env() {
 
     CMD_K3S_EXEC="${CMD_K3S}$(quote_indent "$@")"
 
+    # --- arguments are written to the service file, which local users can read ---
+    for arg in "$@"; do
+        case "${arg}" in
+            (-*)
+                flag="${arg%%=*}"
+                flag="${flag#-}"
+                case "${flag#-}" in
+                    (token|t|agent-token|datastore-endpoint|etcd-s3-access-key|etcd-s3-secret-key|etcd-s3-session-token|etcd-s3-proxy|vpn-auth)
+                        warn "${arg%%=*} is stored in the service file in plain text; use a config file or K3S_ environment variable to keep its value out of the service file"
+                    ;;
+                esac
+            ;;
+        esac
+    done
+
     # --- use systemd name if defined or create default ---
     if [ -n "${INSTALL_K3S_NAME}" ]; then
         SYSTEM_NAME=k3s-${INSTALL_K3S_NAME}
