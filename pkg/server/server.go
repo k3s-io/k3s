@@ -241,7 +241,7 @@ func coreControllers(ctx context.Context, sc *Context, config *Config) error {
 		helmchart.Register(ctx,
 			metav1.NamespaceAll,
 			helmcommon.Name,
-			"cluster-admin",
+			config.ControlConfig.HelmJobClusterRole,
 			strconv.Itoa(config.ControlConfig.HTTPSPort),
 			apply,
 			util.BuildControllerEventRecorder(ctx, k8s, helmcommon.Name, metav1.NamespaceAll),

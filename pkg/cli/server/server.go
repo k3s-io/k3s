@@ -489,6 +489,10 @@ func run(app *cli.Context, cfg *cmds.Server, leaderControllers server.CustomCont
 
 		helmchart.JobTolerations = helmConfig.JobTolerations
 		helmchart.JobResources = helmConfig.JobResources
+		if helmConfig.JobClusterRole == "" {
+			return errors.New("helm-controller-arg job-cluster-role must not be empty")
+		}
+		serverConfig.ControlConfig.HelmJobClusterRole = helmConfig.JobClusterRole
 	}
 
 	// If performing a cluster reset, make sure control-plane components are
