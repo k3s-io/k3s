@@ -39,7 +39,7 @@ echo "$OS"
 
 vagrant global-status | awk '/running/'|cut -c1-7| xargs -r -d '\n' -n 1 -- vagrant destroy -f
 
-# To reduce GH API requsts, we grab the latest commit on the host and pass it to the tests
+# To reduce GH API requests, we grab the latest commit on the host and pass it to the tests
 ./scripts/latest_commit.sh main latest_commit.txt
 E2E_RELEASE_VERSION=$(cat latest_commit.txt) && export E2E_RELEASE_VERSION
 

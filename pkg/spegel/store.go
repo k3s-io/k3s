@@ -74,7 +74,7 @@ func (ds *deferredStore) Close() error {
 	return nil
 }
 
-// Start is called to actuall make a connection to the store backend
+// Start is called to actually make a connection to the store backend
 func (ds *deferredStore) Start() error {
 	var err error
 	if ds.store == nil && ds.create != nil {

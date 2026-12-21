@@ -133,7 +133,7 @@ func (r *RemoteStore) Update(ctx context.Context, key string, revision int64, va
 		return err
 	}
 	if !resp.Succeeded {
-		return fmt.Errorf("revision %d doesnt match", revision)
+		return fmt.Errorf("revision %d doesn't match", revision)
 	}
 	return nil
 }
@@ -148,7 +148,7 @@ func (r *RemoteStore) Delete(ctx context.Context, key string, revision int64) er
 		return err
 	}
 	if !resp.Succeeded {
-		return fmt.Errorf("revision %d doesnt match", revision)
+		return fmt.Errorf("revision %d doesn't match", revision)
 	}
 	return nil
 }
@@ -237,7 +237,7 @@ func NewStore(dataDir string) (store *Store, rerr error) {
 		zap.WithFatalHook(zapcore.WriteThenPanic),
 	)
 
-	// recover from zap panics and ensure kv and backened are closed on error
+	// recover from zap panics and ensure kv and backend are closed on error
 	defer func() {
 		if err := recover(); err != nil {
 			msg := fmt.Sprintf("panic: %v", err)

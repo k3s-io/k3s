@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	defaultSnapshotRentention    = 5
+	defaultSnapshotRetention     = 5
 	defaultSnapshotIntervalHours = 12
 )
 
@@ -425,7 +425,7 @@ var ServerFlags = []cli.Flag{
 		Name:        "etcd-snapshot-retention",
 		Usage:       "(db) Number of local snapshots to retain on each server node",
 		Destination: &ServerConfig.EtcdSnapshotRetention,
-		Value:       defaultSnapshotRentention,
+		Value:       defaultSnapshotRetention,
 	},
 	&cli.StringFlag{
 		Name:        "etcd-snapshot-dir",
@@ -506,7 +506,7 @@ var ServerFlags = []cli.Flag{
 		Name:        "etcd-s3-retention",
 		Usage:       "(db) Number of S3 snapshots to retain in the configured region, bucket, and prefix",
 		Destination: &ServerConfig.EtcdS3Retention,
-		Value:       defaultSnapshotRentention,
+		Value:       defaultSnapshotRetention,
 	},
 	&cli.StringFlag{
 		Name:        "etcd-s3-proxy",

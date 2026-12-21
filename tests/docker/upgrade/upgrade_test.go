@@ -33,7 +33,7 @@ func Test_DockerUpgrade(t *testing.T) {
 
 var _ = Describe("Upgrade Tests", Ordered, func() {
 
-	Context("Setup Cluster with Lastest Release", func() {
+	Context("Setup Cluster with Latest Release", func() {
 		var latestVersion string
 		It("should determine latest branch version", func() {
 			url := fmt.Sprintf("https://update.k3s.io/v1-release/channels/%s", *channel)

@@ -284,7 +284,7 @@ func (k *k3s) processNextWorkItem() bool {
 }
 
 // processSingleItem processes a single item from the work queue,
-// requeueing it if the handler fails.
+// requeuing it if the handler fails.
 func (k *k3s) processSingleItem(obj any) error {
 	var (
 		key string
@@ -301,7 +301,7 @@ func (k *k3s) processSingleItem(obj any) error {
 	keyParts := strings.SplitN(key, "/", 2)
 	if err := k.updateStatus(keyParts[0], keyParts[1]); err != nil {
 		k.workqueue.AddRateLimited(key)
-		return fmt.Errorf("error updating LoadBalancer Status for %s: %v, requeueing", key, err)
+		return fmt.Errorf("error updating LoadBalancer Status for %s: %v, requeuing", key, err)
 	}
 
 	k.workqueue.Forget(obj)

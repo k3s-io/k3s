@@ -5,7 +5,7 @@ Integration tests should be used for "black box" testing.
 
 ## Framework
 
-All integration tests in K3s follow a [Behavior Diven Development (BDD)](https://en.wikipedia.org/wiki/Behavior-driven_development) style. Specifically, K3s uses [Ginkgo](https://onsi.github.io/ginkgo/) and [Gomega](https://onsi.github.io/gomega/) to drive the tests.  
+All integration tests in K3s follow a [Behavior Driven Development (BDD)](https://en.wikipedia.org/wiki/Behavior-driven_development) style. Specifically, K3s uses [Ginkgo](https://onsi.github.io/ginkgo/) and [Gomega](https://onsi.github.io/gomega/) to drive the tests.  
 To generate an initial test, the command `ginkgo bootstrap` can be used.
 
 To facilitate K3s CLI testing, see `tests/util/cmd.go` helper functions.

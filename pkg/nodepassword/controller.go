@@ -23,7 +23,7 @@ import (
 )
 
 // MinOrphanSecretAge is the minimum age for an orphaned node-password secret to be cleaned up.
-// Since the secret is created when the supervisor reqeusts certs from the server, but the
+// Since the secret is created when the supervisor requests certs from the server, but the
 // node is not created until after containerd and the kubelet start, we need to allow a reasonable
 // amount of time before cleaning it up.
 var MinOrphanSecretAge = 10 * time.Minute
@@ -66,7 +66,7 @@ type nodePasswordController struct {
 	secretsSynced func() bool
 }
 
-// onChangeNode ensures that the node password secret has an OwnerRefence to its
+// onChangeNode ensures that the node password secret has an OwnerReference to its
 // node, after the node has been created. This will ensure that the garbage
 // collector removes the secret once the owning node is deleted.
 func (npc *nodePasswordController) onChangeNode(key string, node *corev1.Node) (*corev1.Node, error) {

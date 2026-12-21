@@ -62,7 +62,7 @@ else
   LDFLAGS="-w -s"
 fi
 
-# Sycned with kine
+# Synced with kine
 # https://github.com/k3s-io/kine/blob/v0.17.4/scripts/build#L31-L32
 SQLITE_TAGS="sqlite_unlock_notify sqlite_vtable sqlite_stat4 sqlite_preupdate_hook sqlite_math_functions sqlite_dbstat sqlite_column_metadata"
 SQLITE_CGO_CFLAGS="
@@ -118,7 +118,7 @@ case ${OS} in
     export CC="x86_64-w64-mingw32-gcc"
     ;;
   *)
-    echo "[ERROR] unrecognized opertaing system: ${OS}"
+    echo "[ERROR] unrecognized operating system: ${OS}"
     exit 1
     ;;
 esac
@@ -235,7 +235,7 @@ case ${OS} in
     cp -vf ${HCSSHIM_DIR}/bin/*${BINARY_POSTFIX} ./bin/
     ;;
   *)
-    echo "[ERROR] unrecognized opertaing system: ${OS}"
+    echo "[ERROR] unrecognized operating system: ${OS}"
     exit 1
     ;;
 esac

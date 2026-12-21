@@ -7,7 +7,7 @@ if [ -z $1 ]; then
     exit 1
 fi
 
-# we wont have trivy installed if its an unsupported arch
+# we won't have trivy installed if its an unsupported arch
 if [ -z "$(which trivy)" ]; then
     echo "warning: trivy scan being skipped since 'trivy' executable not found in path"
     exit 0

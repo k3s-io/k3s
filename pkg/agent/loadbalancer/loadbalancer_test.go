@@ -211,7 +211,7 @@ var _ = Describe("LoadBalancer", func() {
 
 			By("conn1 closed on failure OK")
 
-			// connections shoould go to the default now that node 1 is failed
+			// connections should go to the default now that node 1 is failed
 			conn2, err = net.Dial("tcp", lb.localAddress)
 			Expect(err).NotTo(HaveOccurred(), "net.Dial failed")
 			Expect(ping(conn2)).To(Equal("default:ping"), "Unexpected ping(conn2) result")
@@ -534,7 +534,7 @@ var _ = Describe("LoadBalancer", func() {
 		})
 	})
 
-	// confirms that connnections to invalid addresses fail quickly
+	// confirms that connections to invalid addresses fail quickly
 	When("there are no valid addresses", Ordered, func() {
 		ctx, cancel := context.WithCancel(context.Background())
 		var lb *LoadBalancer
@@ -572,7 +572,7 @@ var _ = Describe("LoadBalancer", func() {
 		})
 	})
 
-	// confirms that connnections to unreachable addresses do fail within the
+	// confirms that connections to unreachable addresses do fail within the
 	// expected duration
 	When("the server is unreachable", Ordered, func() {
 		ctx, cancel := context.WithCancel(context.Background())

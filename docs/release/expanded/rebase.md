@@ -4,7 +4,7 @@
 1. clear out any cached or older outputs: `rm -rf _output`
 1. rebase your local copy to move the old k3s tag from the old k8s tag to the new k8s tag
    1. so there are three copies of the code involved in this process:
-      1. the upstream kubernetes/kubernets copy on GitHub
+      1. the upstream kubernetes/kubernetes copy on GitHub
       1. the k3s-io/kubernetes copy on GitHub
       1. and the local copy on your laptop which is a merge of those
    1. the local copy has every branch and every tag from the remotes you have added

@@ -293,7 +293,7 @@ func NewAgentCommand(action func(ctx *cli.Context) error) *cli.Command {
 				EnvVars:     []string{version.ProgramUpper + "_URL"},
 				Destination: &AgentConfig.ServerURL,
 			},
-			// Note that this is different from DataDirFlag used elswhere in the CLI,
+			// Note that this is different from DataDirFlag used elsewhere in the CLI,
 			// as this is bound to AgentConfig instead of ServerConfig.
 			&cli.StringFlag{
 				Name:        "data-dir",

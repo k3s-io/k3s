@@ -62,7 +62,7 @@ var EtcdSnapshotFlags = []cli.Flag{
 		Aliases:     []string{"etcd-snapshot-retention"},
 		Usage:       "(db) Number of local snapshots to retain on each server node",
 		Destination: &ServerConfig.EtcdSnapshotRetention,
-		Value:       defaultSnapshotRentention,
+		Value:       defaultSnapshotRetention,
 	},
 	&cli.BoolFlag{
 		Name:        "s3",
@@ -134,7 +134,7 @@ var EtcdSnapshotFlags = []cli.Flag{
 		Aliases:     []string{"etcd-s3-retention"},
 		Usage:       "(db) Number of S3 snapshots to retain in the configured region, bucket, and prefix",
 		Destination: &ServerConfig.EtcdS3Retention,
-		Value:       defaultSnapshotRentention,
+		Value:       defaultSnapshotRetention,
 	},
 	&cli.StringFlag{
 		Name:        "s3-folder",

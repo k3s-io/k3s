@@ -13,7 +13,7 @@ import (
 )
 
 // NewExecutorWithEmbeddedETCD creates a new mock executor, and sets it as the current executor.
-// The executor exepects calls to ETCD(), and wraps the embedded executor method of the same name.
+// The executor expects calls to ETCD(), and wraps the embedded executor method of the same name.
 // The various ready channels are also mocked with immediate channel closure.
 func NewExecutorWithEmbeddedETCD(t *testing.T) *Executor {
 	mockController := gomock.NewController(t)

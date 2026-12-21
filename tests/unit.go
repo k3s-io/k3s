@@ -45,7 +45,7 @@ func CleanupDataDir(cnf *config.Control) {
 // GenerateRuntime creates a temporary data dir and configures
 // config.ControlRuntime with all the appropriate certificate keys.
 func GenerateRuntime(cnf *config.Control) error {
-	// reset metrics registerer to avoid panicing if test cover metrics registration
+	// reset metrics registerer to avoid panicking if test cover metrics registration
 	metrics.DefaultRegisterer = prometheus.NewRegistry()
 	// reuse ready channel from existing runtime if set
 	cnf.Runtime = config.NewRuntime()

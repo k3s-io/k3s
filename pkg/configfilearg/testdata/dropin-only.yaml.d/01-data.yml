@@ -1,4 +1,4 @@
-foo-bar: get-overriden
+foo-bar: get-overridden
 a-slice:
 - 1
 - "1.5"
