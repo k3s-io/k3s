@@ -92,12 +92,16 @@ jobs:
       - name: Install Ubuntu Vagrant box
         if: matrix.vm == 'ubuntu-2604'
         run: |
-          BOX=bento--ubuntu-26.04--202606.01.0--libvirt-amd64.box
-          go run oras.land/oras/cmd/oras@v1.3.0 pull \
-            ghcr.io/k3s-io/vagrant-boxes/ubuntu-26.04@sha256:1bd52aefeeca3c8628ed49537670e2cb79a541b7c512766405d5d0053f147556 \
-            --output "$RUNNER_TEMP"
-          vagrant box add --name bento/ubuntu-26.04 --provider libvirt "$RUNNER_TEMP/$BOX"
-          rm "$RUNNER_TEMP/$BOX"
+          BOX_DIR="$RUNNER_TEMP/vagrant-box"
+          BOX="$BOX_DIR/bento--ubuntu-26.04--202606.01.0--libvirt-amd64.box"
+          BOX_SHA256=f8781cd0c81a85f0afa9fad3c607344cd6eb0b246eca1e32ecd77bb91ffce2c3
+          skopeo copy --preserve-digests --src-no-creds \
+            docker://ghcr.io/k3s-io/vagrant-boxes/ubuntu-26.04@sha256:1bd52aefeeca3c8628ed49537670e2cb79a541b7c512766405d5d0053f147556 \
+            "dir:$BOX_DIR"
+          mv "$BOX_DIR/$BOX_SHA256" "$BOX"
+          echo "$BOX_SHA256  $BOX" | sha256sum --check
+          vagrant box add --name bento/ubuntu-26.04 --provider libvirt "$BOX"
+          rm "$BOX"
       - name: "Download k3s binary"
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
