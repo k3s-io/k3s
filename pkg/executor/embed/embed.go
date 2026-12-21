@@ -65,7 +65,7 @@ type Embedded struct {
 	vpnInfo        *vpn.Info
 }
 
-// New creates a new embeded executor from the provided agent CLI config.
+// New creates a new embedded executor from the provided agent CLI config.
 // Optional components like VPN may modify settings provided by the CLI.
 func New(ctx context.Context, cfg *cmds.Agent) (*Embedded, error) {
 	// If there is a VPN, we must start it early to overwrite NodeIP and flannel interface
@@ -363,7 +363,7 @@ func (e *Embedded) CurrentETCDOptions() (executor.InitialOptions, error) {
 
 func (e *Embedded) ETCD(ctx context.Context, wg *sync.WaitGroup, args *executor.ETCDConfig, extraArgs []string, test executor.TestFunc) error {
 	// Start a goroutine to call the provided test function until it returns true.
-	// The test function is reponsible for ensuring that the etcd server is up
+	// The test function is responsible for ensuring that the etcd server is up
 	// and ready to accept client requests.
 	if e.etcdReady != nil {
 		go func() {

@@ -196,10 +196,10 @@ func Test_UnitGenerateName(t *testing.T) {
 			want: "svclb-a-service-with-a-very-veeeeeery-long-yet-valid-n-35a5ccb3",
 		},
 		{
-			name: "Long hypenated name",
+			name: "Long hyphenated name",
 			svc: &core.Service{
 				ObjectMeta: meta.ObjectMeta{
-					Name: "a-service-with-a-name-with-inconvenient------------hypens",
+					Name: "a-service-with-a-name-with-inconvenient------------hyphens",
 					UID:  uid,
 				},
 			},

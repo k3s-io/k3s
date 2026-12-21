@@ -23,7 +23,7 @@ func (b Bindata) AssetNames() []string {
 	var assets []string
 	fs.WalkDir(b.FS, ".", func(path string, entry fs.DirEntry, err error) error {
 		// do not list hidden files - there is a .empty file checked in as a
-		// placeholder for files that are generated at build time to satisy
+		// placeholder for files that are generated at build time to satisfy
 		// `go vet`, but these should not be include when listing assets.
 		if n := entry.Name(); entry.Type().IsRegular() && !strings.HasPrefix(n, ".") && !strings.HasPrefix(n, "_") {
 			assets = append(assets, strings.TrimPrefix(path, b.Prefix))

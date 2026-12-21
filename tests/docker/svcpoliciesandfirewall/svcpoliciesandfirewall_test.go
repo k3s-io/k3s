@@ -90,7 +90,7 @@ var _ = Describe("Verify Services Traffic policies and firewall config", Ordered
 			Eventually(func(g Gomega) {
 				externalIPs, err := docker.FetchExternalIPs(tc.KubeconfigFile, lbSvcExt)
 				g.Expect(err).NotTo(HaveOccurred(), "failed to fetch external IPs")
-				g.Expect(externalIPs).To(HaveLen(1), "more than 1 exernalIP found")
+				g.Expect(externalIPs).To(HaveLen(1), "more than 1 externalIP found")
 				g.Expect(externalIPs[0]).To(Equal(serverNodeIP), "external IP does not match servernodeIP")
 			}, "25s", "5s").Should(Succeed())
 		})
@@ -161,7 +161,7 @@ var _ = Describe("Verify Services Traffic policies and firewall config", Ordered
 						}
 					}
 				}
-				// As we need those variables for the connectivity test, let's check they are not emtpy
+				// As we need those variables for the connectivity test, let's check they are not empty
 				g.Expect(serverNodeName).ShouldNot(BeEmpty(), "server pod for internalTrafficPolicy=local not found")
 				g.Expect(clientPod1).ShouldNot(BeEmpty(), "client pod1 not found")
 				g.Expect(clientPod2).ShouldNot(BeEmpty(), "client pod2 not found")

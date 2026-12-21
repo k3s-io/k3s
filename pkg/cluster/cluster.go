@@ -192,7 +192,7 @@ func (c *Cluster) startStorage(ctx context.Context, bootstrap bool) error {
 	}
 
 	if !bootstrap {
-		// only register metrics after boostrapping is done, to prevent
+		// only register metrics after bootstrapping is done, to prevent
 		// multiple datastore metrics from being registered
 		c.config.Datastore.MetricsRegisterer = metrics.DefaultRegisterer
 		// set the tls config for the kine storage, once bootstrapped

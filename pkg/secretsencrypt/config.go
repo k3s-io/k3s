@@ -221,7 +221,7 @@ func GenEncryptionConfigHash(runtime *config.ControlRuntime) (string, error) {
 // any identity providers plus a new key based on the input arguments.
 func GenReencryptHash(runtime *config.ControlRuntime, keyName string) (string, error) {
 	// To retain compatibility with the older encryption hash format,
-	// we contruct the hash as: aescbc + secretbox + identity + newkey
+	// we construct the hash as: aescbc + secretbox + identity + newkey
 	currentKeys, err := GetEncryptionKeys(runtime)
 	if err != nil {
 		return "", err

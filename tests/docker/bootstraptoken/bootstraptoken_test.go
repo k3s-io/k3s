@@ -18,10 +18,10 @@ var config *docker.TestConfig
 func Test_DockerBootstrapToken(t *testing.T) {
 	flag.Parse()
 	RegisterFailHandler(Fail)
-	RunSpecs(t, "BoostrapToken Docker Test Suite")
+	RunSpecs(t, "BootstrapToken Docker Test Suite")
 }
 
-var _ = Describe("Boostrap Token Tests", Ordered, func() {
+var _ = Describe("Bootstrap Token Tests", Ordered, func() {
 
 	Context("Setup Cluster", func() {
 		It("should provision servers", func() {

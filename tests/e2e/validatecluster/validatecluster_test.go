@@ -272,7 +272,7 @@ var _ = Describe("Verify Create", Ordered, func() {
 		})
 	})
 
-	Context("Valdiate Certificate Rotation", func() {
+	Context("Validate Certificate Rotation", func() {
 		It("Stops K3s and rotates certificates", func() {
 			errStop := e2e.StopCluster(tc.Servers)
 			Expect(errStop).NotTo(HaveOccurred(), "Cluster could not be stopped successfully")

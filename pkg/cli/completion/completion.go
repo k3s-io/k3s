@@ -54,26 +54,30 @@ compdef _cli_zsh_autocomplete %[1]s`
 )
 
 func Bash(ctx *cli.Context) error {
-	completetionScript, err := genCompletionScript(bashScript)
+	completionScript, err := genCompletionScript(bashScript)
 	if err != nil {
 		return err
 	}
 	if ctx.Bool("i") {
 		return writeToRC("bash", "/.bashrc")
 	}
-	fmt.Println(completetionScript)
+	if _, err := fmt.Println(completionScript); err != nil {
+		return err
+	}
 	return nil
 }
 
 func Zsh(ctx *cli.Context) error {
-	completetionScript, err := genCompletionScript(zshScript)
+	completionScript, err := genCompletionScript(zshScript)
 	if err != nil {
 		return err
 	}
 	if ctx.Bool("i") {
 		return writeToRC("zsh", "/.zshrc")
 	}
-	fmt.Println(completetionScript)
+	if _, err := fmt.Println(completionScript); err != nil {
+		return err
+	}
 	return nil
 }
 

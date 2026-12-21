@@ -350,7 +350,7 @@ func addAndRotateKeys(control *config.Control, keyType string) error {
 	return secretsencrypt.WriteEncryptionConfig(control.Runtime, curKeys, keyType, true)
 }
 
-// encryptionRotateKeys is both adds and rotates keys, and sets the annotaiton that triggers the
+// encryptionRotateKeys is both adds and rotates keys, and sets the annotation that triggers the
 // reencryption process. It is the preferred way to rotate keys, starting with v1.28
 func encryptionRotateKeys(ctx context.Context, control *config.Control) error {
 	states := secretsencrypt.EncryptionStart + "-" + secretsencrypt.EncryptionReencryptFinished

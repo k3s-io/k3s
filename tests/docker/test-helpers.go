@@ -120,7 +120,7 @@ func (config *TestConfig) ProvisionServers(numOfServers int) error {
 	for i := 0; i < numOfServers; i++ {
 
 		// If a server i already exists, skip. This is useful for scenarios where
-		// the first server is started seperate from the rest of the servers
+		// the first server is started separate from the rest of the servers
 		if config.Servers != nil && i < len(config.Servers) {
 			continue
 		}
@@ -664,7 +664,7 @@ func GetVersionFromChannel(upgradeChannel string) (string, error) {
 	return version, nil
 }
 
-// TODO the below functions are replicated from e2e test utils. Consider combining into commmon package
+// TODO the below functions are replicated from e2e test utils. Consider combining into common package
 func (config TestConfig) DeployWorkload(workload string) (string, error) {
 	resourceDir := "../resources"
 	files, err := os.ReadDir(resourceDir)

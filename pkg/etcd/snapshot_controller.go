@@ -258,7 +258,7 @@ func (e *etcdSnapshotHandler) reconcile() error {
 	// Delete any keys missing from synced storages, or associated with missing nodes
 	for key := range snapshotConfigMap.Data {
 		if strings.HasPrefix(key, "s3-") {
-			// If a node has syncd s3 and the key is missing then delete it
+			// If a node has synced s3 and the key is missing then delete it
 			if syncedNodes["s3"] && snapshots[key] == nil {
 				delete(snapshotConfigMap.Data, key)
 			}
