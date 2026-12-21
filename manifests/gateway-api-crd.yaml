@@ -7,5 +7,4 @@ metadata:
 spec:
   forceConflicts: true
   failurePolicy: retry
-  takeOwnership: true
   chart: https://%{KUBERNETES_API}%/static/charts/gateway-api-crd-1.7.1.tgz
