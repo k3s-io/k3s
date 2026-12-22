@@ -1,7 +1,12 @@
 package config
 
 import (
+	"crypto/tls"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -37,5 +42,34 @@ func Test_UnitisValidResolvConf(t *testing.T) {
 				t.Errorf("isValidResolvConf(%s) = %v; want %v", tt.name, res, tt.expectedResult)
 			}
 		})
+	}
+}
+
+// Test_UnitGetNodeNamedCrtRetry confirms that the CSR is sent again when the server
+// rejects the client certificate and the request is retried with the token.
+func Test_UnitGetNodeNamedCrtRetry(t *testing.T) {
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.TLS.PeerCertificates) != 0 {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		io.Copy(w, r.Body)
+	}))
+	server.TLS = &tls.Config{ClientAuth: tls.RequestClientCert}
+	server.StartTLS()
+	defer server.Close()
+
+	client := server.Client()
+	transport := client.Transport.(*http.Transport)
+	transport.DisableKeepAlives = true
+	transport.TLSClientConfig.Certificates = server.TLS.Certificates
+
+	request := getNodeNamedCrt("node", nil, filepath.Join(t.TempDir(), "password"), []byte("csr"))
+	body, err := request(server.URL, client, "", "", "token")
+	if err != nil {
+		t.Fatalf("getNodeNamedCrt() error = %v", err)
+	}
+	if string(body) != "csr" {
+		t.Errorf("server received body %q on retry; want %q", body, "csr")
 	}
 }
