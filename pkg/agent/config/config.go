@@ -168,6 +168,11 @@ func getNodeNamedCrt(nodeName string, nodeIPs []net.IP, nodePasswordFile string,
 			if transport, ok := client.Transport.(*http.Transport); ok && transport.TLSClientConfig != nil && len(transport.TLSClientConfig.Certificates) != 0 {
 				logrus.Infof("Node authorization rejected, retrying without client certificate authentication")
 				transport.TLSClientConfig.Certificates = []tls.Certificate{}
+				// reset the response and request
+				_ = resp.Body.Close()
+				if req.Body, err = req.GetBody(); err != nil {
+					return nil, err
+				}
 				resp, err = client.Do(req)
 				if err != nil {
 					return nil, err
