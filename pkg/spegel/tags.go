@@ -14,34 +14,34 @@ import (
 )
 
 var (
-	// P2pEnableTagsEnv controls tag requests and advertisements. When false it also disables latest.
-	P2pEnableTagsEnv   = version.ProgramUpper + "_P2P_ENABLE_TAGS"
-	P2pEnableLatestEnv = version.ProgramUpper + "_P2P_ENABLE_LATEST"
-	// P2pTagAllowlistEnv optionally matches full registry/repository:tag references.
-	P2pTagAllowlistEnv = version.ProgramUpper + "_P2P_TAG_ALLOWLIST"
+	// P2pEnableResolveEnv controls tag requests and advertisements. When false it also disables latest.
+	P2pEnableResolveEnv = version.ProgramUpper + "_P2P_ENABLE_RESOLVE"
+	P2pEnableLatestEnv  = version.ProgramUpper + "_P2P_ENABLE_LATEST"
+	// P2pRegistryFilterEnv optionally blocks full registry/repository:tag references.
+	P2pRegistryFilterEnv = version.ProgramUpper + "_P2P_REGISTRY_FILTER"
 )
 
 type tagFilter struct {
 	enableTags   bool
 	enableLatest bool
-	allowlist    *regexp.Regexp
+	blocklist    *regexp.Regexp
 }
 
 func tagFilterFromEnv() tagFilter {
 	filter := tagFilter{
-		enableTags:   p2pBoolEnv(P2pEnableTagsEnv, true),
+		enableTags:   p2pBoolEnv(P2pEnableResolveEnv, true),
 		enableLatest: p2pBoolEnv(P2pEnableLatestEnv, false),
 	}
-	if value := os.Getenv(P2pTagAllowlistEnv); value != "" && filter.enableTags {
+	if value := os.Getenv(P2pRegistryFilterEnv); value != "" && filter.enableTags {
 		pattern, err := regexp.Compile(value)
 		if err != nil {
-			logrus.Warnf("Invalid %s expression; disabling embedded registry tag resolution: %v", P2pTagAllowlistEnv, err)
+			logrus.Warnf("Invalid %s expression; disabling embedded registry tag resolution: %v", P2pRegistryFilterEnv, err)
 			filter.enableTags = false
 		} else {
 			// Prefer a complete match even if an earlier alternative matches a prefix.
 			pattern.Longest()
 		}
-		filter.allowlist = pattern
+		filter.blocklist = pattern
 	}
 	return filter
 }
@@ -69,11 +69,11 @@ func (f tagFilter) Matches(ref oci.Reference) bool {
 	if !f.enableTags || (ref.Tag == oci.DefaultTag && !f.enableLatest) {
 		return true
 	}
-	if f.allowlist == nil {
+	if f.blocklist == nil {
 		return false
 	}
 	name := ref.String()
-	return f.allowlist.FindString(name) != name
+	return f.blocklist.FindString(name) == name
 }
 
 // Spegel's containerd filters cover the initial list. Apply the same policy to

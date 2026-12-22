@@ -201,7 +201,6 @@ func getHostConfigs(registry *registries.Registry, noDefaultEndpoint bool, mirro
 					Config:       configForHost(registry.Configs, registryName),
 					Rewrites:     rewrites,
 					OverridePath: override,
-					PullOnly:     url.Host == mirrorAddr && embeddedPullOnly,
 					URL:          url,
 				}
 				if i+1 == len(mirror.Endpoints) && endpointURLEqual(config.Default, &ep) {
@@ -219,8 +218,22 @@ func getHostConfigs(registry *registries.Registry, noDefaultEndpoint bool, mirro
 		hosts[host] = config
 	}
 
-	// Clean up hosts and default endpoints where resulting config leaves only defaults
+	// Assign capabilities after promotion of the last mirror to the default endpoint.
 	for host, config := range hosts {
+		if ep := config.Default; ep != nil {
+			ep.Capabilities = []string{"pull", "resolve", "push"}
+			if embeddedPullOnly && ep.URL != nil && ep.URL.Host == mirrorAddr {
+				ep.Capabilities = []string{"pull"}
+			}
+		}
+		for i := range config.Endpoints {
+			ep := &config.Endpoints[i]
+			ep.Capabilities = []string{"pull", "resolve"}
+			if embeddedPullOnly && ep.URL.Host == mirrorAddr {
+				ep.Capabilities = []string{"pull"}
+			}
+		}
+
 		// if this host has no endpoints and the default has no config, delete this host
 		if len(config.Endpoints) == 0 && !endpointHasConfig(config.Default) {
 			delete(hosts, host)

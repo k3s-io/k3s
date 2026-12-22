@@ -26,7 +26,7 @@ func Test_UnitRegistryTagResolution(t *testing.T) {
 	}
 
 	for _, tt := range []struct {
-		name, tags, latest, allowlist string
+		name, tags, latest, blocklist string
 		movingStatus, latestStatus    int
 	}{
 		{"defaults", "", "", "", http.StatusOK, http.StatusNotFound},
@@ -34,19 +34,19 @@ func Test_UnitRegistryTagResolution(t *testing.T) {
 		{"tags disabled", "false", "", "", http.StatusNotFound, http.StatusNotFound},
 		{"tags disabled overrides latest", "false", "true", "", http.StatusNotFound, http.StatusNotFound},
 		{"invalid values use defaults", "invalid", "invalid", "", http.StatusOK, http.StatusNotFound},
-		{"allowlist permits one full reference", "", "true", `registry\.example:5000/test/image:mainline`, http.StatusOK, http.StatusNotFound},
-		{"allowlist rejects substring matches", "", "true", "mainline", http.StatusNotFound, http.StatusNotFound},
-		{"disabled overrides allowlist", "false", "true", ".*", http.StatusNotFound, http.StatusNotFound},
-		{"allowlist respects latest default", "", "", ".*", http.StatusOK, http.StatusNotFound},
+		{"blocklist rejects one full reference", "", "true", `registry\.example:5000/test/image:mainline`, http.StatusNotFound, http.StatusOK},
+		{"blocklist ignores substring matches", "", "true", "mainline", http.StatusOK, http.StatusOK},
+		{"disabled overrides blocklist", "false", "true", ".*", http.StatusNotFound, http.StatusNotFound},
+		{"blocklist respects latest default", "", "", "other", http.StatusOK, http.StatusNotFound},
 		{"unbalanced group", "", "true", "mainline)|latest(?:", http.StatusNotFound, http.StatusNotFound},
-		{"literal to end", "", "true", `\Qregistry.example:5000/test/image:mainline`, http.StatusOK, http.StatusNotFound},
-		{"shorter alternative first", "", "true", `registry[.]example:5000/test/image:(main|mainline)`, http.StatusOK, http.StatusNotFound},
-		{"invalid allowlist disables tags", "", "true", "[", http.StatusNotFound, http.StatusNotFound},
+		{"literal to end", "", "true", `\Qregistry.example:5000/test/image:mainline`, http.StatusNotFound, http.StatusOK},
+		{"shorter alternative first", "", "true", `registry[.]example:5000/test/image:(main|mainline)`, http.StatusNotFound, http.StatusOK},
+		{"invalid blocklist disables tags", "", "true", "[", http.StatusNotFound, http.StatusNotFound},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv(P2pEnableTagsEnv, tt.tags)
+			t.Setenv(P2pEnableResolveEnv, tt.tags)
 			t.Setenv(P2pEnableLatestEnv, tt.latest)
-			t.Setenv(P2pTagAllowlistEnv, tt.allowlist)
+			t.Setenv(P2pRegistryFilterEnv, tt.blocklist)
 			// A nil router makes any unexpected peer lookup fail the test.
 			reg, err := registry.NewRegistry(provider, nil, registry.WithRegistryFilters([]oci.Filter{*whitelist, tagFilterFromEnv()}))
 			if err != nil {
@@ -149,9 +149,9 @@ func Test_UnitSelectiveTagRouting(t *testing.T) {
 	const liveTag = "registry.example:5000/test/image:v2"
 	const foreignTag = "other.example:5000/test/image:v2"
 	const rejectedTag = "registry.example:5000/other/image:v2"
-	t.Setenv(P2pEnableTagsEnv, "true")
+	t.Setenv(P2pEnableResolveEnv, "true")
 	t.Setenv(P2pEnableLatestEnv, "true")
-	t.Setenv(P2pTagAllowlistEnv, `.*:5000/test/image:v[0-9]+`)
+	t.Setenv(P2pRegistryFilterEnv, `.*:5000/other/image:v[0-9]+`)
 	layer := digest.FromString("layer")
 	events := make(chan store.Event, 4)
 	events <- store.Event{Type: store.CreateEvent, Reference: liveTag, Digest: layer}

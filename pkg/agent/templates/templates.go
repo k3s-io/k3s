@@ -34,7 +34,7 @@ type ContainerdConfig struct {
 
 type RegistryEndpoint struct {
 	OverridePath bool
-	PullOnly     bool
+	Capabilities []string
 	URL          *url.URL
 	Rewrites     map[string]string
 	Config       registries.RegistryConfig
@@ -335,7 +335,7 @@ const HostsTomlTemplate = `
 {{ with $e := .Default }}
 {{- if $e.URL }}
 server = "{{ $e.URL }}"
-capabilities = ["pull"{{ if not $e.PullOnly }}, "resolve", "push"{{ end }}]
+capabilities = {{ $e.Capabilities | toJson }}
 {{ end }}
 {{- if $e.Config.TLS }}
 {{- if $e.Config.TLS.CAFile }}
@@ -352,7 +352,7 @@ skip_verify = true
 [host]
 {{ range $e := .Endpoints -}}
 [host."{{ $e.URL }}"]
-  capabilities = ["pull"{{ if not $e.PullOnly }}, "resolve"{{ end }}]
+  capabilities = {{ $e.Capabilities | toJson }}
   {{- if $e.OverridePath }}
   override_path = true
   {{- end }}

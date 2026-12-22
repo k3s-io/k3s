@@ -1507,6 +1507,15 @@ func Test_UnitGetHostConfigs(t *testing.T) {
 
 			// Generate config template struct for all hosts
 			got := getHostConfigs(registry.Registry, tt.args.noDefaultEndpoint, tt.args.mirrorAddr)
+			// With default settings, only default endpoints may push.
+			for _, host := range tt.want {
+				if host.Default != nil {
+					host.Default.Capabilities = []string{"pull", "resolve", "push"}
+				}
+				for i := range host.Endpoints {
+					host.Endpoints[i].Capabilities = []string{"pull", "resolve"}
+				}
+			}
 			assert.Equal(t, tt.want, got, "getHostConfigs()")
 
 			// Confirm that hosts.toml renders properly for all registries
@@ -1561,16 +1570,16 @@ func Test_UnitEmbeddedMirrorCapabilities(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tt := range []struct {
-		name, tags, allowlist, capabilities string
+		name, tags, blocklist, capabilities string
 	}{
-		{"defaults", "", "", `["pull", "resolve"]`},
+		{"defaults", "", "", `["pull","resolve"]`},
 		{"tags disabled", "false", "", `["pull"]`},
-		{"selective tags", "true", `registry\.example/app:v[0-9]+`, `["pull", "resolve"]`},
-		{"invalid allowlist", "true", "mainline)|latest(?:", `["pull"]`},
+		{"selective tags", "true", `registry\.example/app:v[0-9]+`, `["pull","resolve"]`},
+		{"invalid blocklist", "true", "mainline)|latest(?:", `["pull"]`},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv(spegel.P2pEnableTagsEnv, tt.tags)
-			t.Setenv(spegel.P2pTagAllowlistEnv, tt.allowlist)
+			t.Setenv(spegel.P2pEnableResolveEnv, tt.tags)
+			t.Setenv(spegel.P2pRegistryFilterEnv, tt.blocklist)
 			hosts := getHostConfigs(registry, false, mirrorAddr)
 			if tt.capabilities == `["pull"]` {
 				own, err := templates.ParseHostsTemplateFromConfig(templates.HostsTomlTemplate, hosts[mirrorAddr])
@@ -1585,7 +1594,7 @@ capabilities = ["pull"]`)
 				return
 			}
 			assert.Contains(t, string(rendered), "[host.\"https://"+mirrorAddr+"/v2\"]\n  capabilities = "+tt.capabilities)
-			assert.Contains(t, string(rendered), "[host.\"https://cache.example/v2\"]\n  capabilities = [\"pull\", \"resolve\"]")
+			assert.Contains(t, string(rendered), "[host.\"https://cache.example/v2\"]\n  capabilities = [\"pull\",\"resolve\"]")
 		})
 	}
 }
