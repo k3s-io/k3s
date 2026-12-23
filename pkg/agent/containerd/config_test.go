@@ -1507,6 +1507,15 @@ func Test_UnitGetHostConfigs(t *testing.T) {
 
 			// Generate config template struct for all hosts
 			got := getHostConfigs(registry.Registry, tt.args.noDefaultEndpoint, tt.args.mirrorAddr)
+			// With default settings, only default endpoints may push.
+			for _, host := range tt.want {
+				if host.Default != nil {
+					host.Default.Capabilities = []string{"pull", "resolve", "push"}
+				}
+				for i := range host.Endpoints {
+					host.Endpoints[i].Capabilities = []string{"pull", "resolve"}
+				}
+			}
 			assert.Equal(t, tt.want, got, "getHostConfigs()")
 
 			// Confirm that hosts.toml renders properly for all registries
@@ -1541,6 +1550,51 @@ func Test_UnitGetHostConfigs(t *testing.T) {
 					t.Logf("%s\n%s", nodeConfig.Containerd.Config, configToml)
 				})
 			}
+		})
+	}
+}
+
+func Test_UnitEmbeddedMirrorCapabilities(t *testing.T) {
+	const mirrorAddr = "127.0.0.1:6443"
+	const registryName = "registry.example"
+	registry := &registries.Registry{
+		Mirrors: map[string]registries.Mirror{
+			registryName: {Endpoints: []string{"https://cache.example"}},
+		},
+	}
+
+	node := &config.Node{}
+	node.AgentConfig.Registry = registry
+	mirror := spegel.Config{InternalAddress: "127.0.0.1", RegistryPort: 6443, ServerCAFile: "ca.crt"}
+	if err := mirror.InjectMirror(node); err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		name, tags, blocklist, capabilities string
+	}{
+		{"defaults", "", "", `["pull","resolve"]`},
+		{"tags disabled", "false", "", `["pull"]`},
+		{"selective tags", "true", `registry\.example/app:v[0-9]+`, `["pull","resolve"]`},
+		{"invalid blocklist", "true", "mainline)|latest(?:", `["pull"]`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv(spegel.P2pEnableResolveEnv, tt.tags)
+			t.Setenv(spegel.P2pRegistryFilterEnv, tt.blocklist)
+			hosts := getHostConfigs(registry, false, mirrorAddr)
+			if tt.capabilities == `["pull"]` {
+				own, err := templates.ParseHostsTemplateFromConfig(templates.HostsTomlTemplate, hosts[mirrorAddr])
+				if !assert.NoError(t, err) {
+					return
+				}
+				assert.Contains(t, string(own), `server = "https://127.0.0.1:6443/v2"
+capabilities = ["pull"]`)
+			}
+			rendered, err := templates.ParseHostsTemplateFromConfig(templates.HostsTomlTemplate, hosts[registryName])
+			if !assert.NoError(t, err) {
+				return
+			}
+			assert.Contains(t, string(rendered), "[host.\"https://"+mirrorAddr+"/v2\"]\n  capabilities = "+tt.capabilities)
+			assert.Contains(t, string(rendered), "[host.\"https://cache.example/v2\"]\n  capabilities = [\"pull\",\"resolve\"]")
 		})
 	}
 }
