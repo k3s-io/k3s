@@ -22,7 +22,6 @@ import (
 	"github.com/k3s-io/k3s/pkg/clientaccess"
 	"github.com/k3s-io/k3s/pkg/cloudprovider"
 	"github.com/k3s-io/k3s/pkg/daemons/config"
-	"github.com/k3s-io/k3s/pkg/passwd"
 	"github.com/k3s-io/k3s/pkg/secretsencrypt"
 	"github.com/k3s-io/k3s/pkg/util"
 	"github.com/k3s-io/k3s/pkg/version"
@@ -64,15 +63,6 @@ users:
     client-key: {{.ClientKey}}
 `))
 
-func migratePassword(p *passwd.Passwd) error {
-	server, _ := p.Pass("server")
-	node, _ := p.Pass("node")
-	if server == "" && node != "" {
-		return p.EnsureUser("server", version.Program+":server", node)
-	}
-	return nil
-}
-
 func KubeConfig(dest, url, caCert, clientCert, clientKey string) error {
 	data := struct {
 		URL        string
@@ -107,8 +97,10 @@ func CreateRuntimeCertFiles(config *config.Control) {
 	runtime.RequestHeaderCA = filepath.Join(config.DataDir, "tls", "request-header-ca.crt")
 	runtime.RequestHeaderCAKey = filepath.Join(config.DataDir, "tls", "request-header-ca.key")
 	runtime.IPSECKey = filepath.Join(config.DataDir, "cred", "ipsec.psk")
-
 	runtime.ServiceKey = filepath.Join(config.DataDir, "tls", "service.key")
+
+	// these files are no longer used, but fields and contents (if any)
+	// are retained for backwards compatibility.
 	runtime.PasswdFile = filepath.Join(config.DataDir, "cred", "passwd")
 	runtime.NodePasswdFile = filepath.Join(config.DataDir, "cred", "node-passwd")
 
@@ -212,63 +204,41 @@ func GenServerDeps(config *config.Control) error {
 		return err
 	}
 
-	return readTokens(runtime)
-}
-
-func readTokens(runtime *config.ControlRuntime) error {
-	tokens, err := passwd.Read(runtime.PasswdFile)
-	if err != nil {
-		return err
-	}
-
-	if nodeToken, ok := tokens.Pass("node"); ok {
-		runtime.AgentToken = "node:" + nodeToken
-	}
-	if serverToken, ok := tokens.Pass("server"); ok {
-		runtime.ServerToken = "server:" + serverToken
-	}
-
 	return nil
 }
 
-func getNodePass(config *config.Control, serverPass string) string {
-	if config.AgentToken == "" {
-		if _, passwd, ok := clientaccess.ParseUsernamePassword(serverPass); ok {
-			return passwd
-		}
-		return serverPass
-	}
-	return config.AgentToken
-}
-
 func genUsers(config *config.Control) error {
-	runtime := config.Runtime
-	passwd, err := passwd.Read(runtime.PasswdFile)
-	if err != nil {
-		return err
+	// if server token is unset, try to read from file
+	if config.Token == "" {
+		b, _ := os.ReadFile(filepath.Join(config.DataDir, "token"))
+		if _, password, ok := clientaccess.ParseUsernamePassword(strings.TrimSpace(string(b))); ok {
+			config.Token = password
+		}
+	}
+	// if still empty, generate a random one
+	if config.Token == "" {
+		rand, err := util.Random(16)
+		if err != nil {
+			return err
+		}
+		config.Token = rand
 	}
 
-	if err := migratePassword(passwd); err != nil {
-		return err
+	// if agent token is unset, try to read from file
+	if config.AgentToken == "" {
+		b, _ := os.ReadFile(filepath.Join(config.DataDir, "agent-token"))
+		if _, password, ok := clientaccess.ParseUsernamePassword(strings.TrimSpace(string(b))); ok {
+			config.AgentToken = password
+		}
+	}
+	// if still empty, set from server token
+	if config.AgentToken == "" {
+		config.AgentToken = config.Token
 	}
 
-	// if no token is provided on bootstrap, we generate a random token
-	serverPass, err := getServerPass(passwd, config)
-	if err != nil {
-		return err
-	}
-
-	nodePass := getNodePass(config, serverPass)
-
-	if err := passwd.EnsureUser("node", version.Program+":agent", nodePass); err != nil {
-		return err
-	}
-
-	if err := passwd.EnsureUser("server", version.Program+":server", serverPass); err != nil {
-		return err
-	}
-
-	return passwd.Write(runtime.PasswdFile)
+	config.Runtime.ServerToken = "server:" + config.Token
+	config.Runtime.AgentToken = "node:" + config.AgentToken
+	return nil
 }
 
 func genEncryptedNetworkInfo(controlConfig *config.Control) error {
@@ -289,23 +259,6 @@ func genEncryptedNetworkInfo(controlConfig *config.Control) error {
 
 	controlConfig.IPSECPSK = psk
 	return os.WriteFile(runtime.IPSECKey, []byte(psk+"\n"), 0600)
-}
-
-func getServerPass(passwd *passwd.Passwd, config *config.Control) (string, error) {
-	var err error
-
-	serverPass := config.Token
-	if serverPass == "" {
-		serverPass, _ = passwd.Pass("server")
-	}
-	if serverPass == "" {
-		serverPass, err = util.Random(16)
-		if err != nil {
-			return "", err
-		}
-	}
-
-	return serverPass, nil
 }
 
 func genCerts(config *config.Control) error {

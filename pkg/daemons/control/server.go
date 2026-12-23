@@ -51,11 +51,7 @@ func Prepare(ctx context.Context, wg *sync.WaitGroup, cfg *config.Control) error
 
 	node.DisableProxyHostnameCheck = true
 
-	authArgs := []string{
-		"--basic-auth-file=" + cfg.Runtime.PasswdFile,
-		"--client-ca-file=" + cfg.Runtime.ClientCA,
-	}
-	auth, err := authenticator.FromArgs(authArgs)
+	auth, err := authenticator.FromConfig(cfg)
 	if err != nil {
 		return err
 	}

@@ -27,7 +27,9 @@ func ReadFromDisk(w io.Writer, bootstrap *config.ControlRuntimeBootstrap) error 
 		}
 		info, err := os.Stat(path)
 		if err != nil {
-			logrus.Warnf("failed to stat %s: %v", pathKey, err)
+			if !os.IsNotExist(err) {
+				logrus.Warnf("Bootstrap data reader failed to stat %s: %v", pathKey, err)
+			}
 			continue
 		}
 
@@ -64,9 +66,16 @@ func WriteToDiskFromStorage(files PathsDataformat, bootstrap *config.ControlRunt
 		return err
 	}
 
-	for pathKey, bsf := range files {
-		path, ok := paths[pathKey]
-		if !ok || path == "" {
+	for pathKey, path := range paths {
+		if path == "" {
+			continue
+		}
+
+		bsf, ok := files[pathKey]
+		if !ok {
+			if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+				return errors.WithMessagef(err, "failed to remove %s", path)
+			}
 			continue
 		}
 
