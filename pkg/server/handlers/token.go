@@ -81,10 +81,8 @@ func tokenRotate(ctx context.Context, control *config.Control, newToken string) 
 		return err
 	}
 
-	if _, err := os.Stat(control.Runtime.PasswdFile); err == nil {
-		if err := os.WriteFile(control.Runtime.PasswdFile, nil, 0600); err != nil {
-			return err
-		}
+	if err := os.Remove(control.Runtime.PasswdFile); err != nil && !os.IsNotExist(err) {
+		logrus.Warnf("Failed to remove stale passwd file: %v", err)
 	}
 
 	serverTokenFile := filepath.Join(control.DataDir, "token")
