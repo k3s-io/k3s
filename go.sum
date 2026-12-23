@@ -1170,8 +1170,8 @@ github.com/k3s-io/etcd/pkg/v3 v3.6.17-k3s1 h1:NV2KLeaF2NHeOZzdBpE7wdnEkP5JAex5eM
 github.com/k3s-io/etcd/pkg/v3 v3.6.17-k3s1/go.mod h1:OWRf9BhwI88PXFX6EwXvjNmRZbyqVY3fJ+11/N+zj04=
 github.com/k3s-io/etcd/server/v3 v3.6.17-k3s1 h1:G3eIgQeVx10GfbhZy77e+6SOdnHdV7Ef2W4vWKnGOjY=
 github.com/k3s-io/etcd/server/v3 v3.6.17-k3s1/go.mod h1:G+rBnEcIP2tehD6o/oaiEuZMBoK4VZN3qWeBKFMkw/Y=
-github.com/k3s-io/helm-controller v0.17.12 h1:AqwSYxcvpCHKOR5MI8/00riEsglbt/uv6qRX4ZCX9QM=
-github.com/k3s-io/helm-controller v0.17.12/go.mod h1:xtIxEqPAnmGHp/hrXB9mRt1ka4jQUh41v/8Aox8qhXw=
+github.com/k3s-io/helm-controller v0.17.13 h1:8mD8fY8b9hpb+mvJpAEM4ckvG92coJB3olZnUhhveHw=
+github.com/k3s-io/helm-controller v0.17.13/go.mod h1:xtIxEqPAnmGHp/hrXB9mRt1ka4jQUh41v/8Aox8qhXw=
 github.com/k3s-io/kine v0.16.10 h1:jtoLHHTsiIm7eBGjhhVzzSzm03juaMUuRczGfLbgWLI=
 github.com/k3s-io/kine v0.16.10/go.mod h1:svhvfLefvNPikkpmgTXBzMowGokLnYtUaZpWeOasgM8=
 github.com/k3s-io/klog/v2 v2.140.0-k3s1 h1:Z6S9oqaxcKtLaTcQNgWsaZNE5a+qJmCrTI+Lahor4X8=
