@@ -17,7 +17,8 @@ var (
 	// P2pEnableResolveEnv controls tag requests and advertisements. When false it also disables latest.
 	P2pEnableResolveEnv = version.ProgramUpper + "_P2P_ENABLE_RESOLVE"
 	P2pEnableLatestEnv  = version.ProgramUpper + "_P2P_ENABLE_LATEST"
-	// P2pRegistryFilterEnv optionally blocks full registry/repository:tag references.
+	// P2pRegistryFilterEnv holds a regular expression matched against the entire
+	// registry/repository:tag reference. Spegel neither advertises nor resolves matching tags.
 	P2pRegistryFilterEnv = version.ProgramUpper + "_P2P_REGISTRY_FILTER"
 )
 
