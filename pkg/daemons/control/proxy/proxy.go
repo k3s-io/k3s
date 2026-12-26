@@ -36,6 +36,7 @@ func Proxy(lconn, rconn io.ReadWriteCloser) error {
 // isConnTeardown reports errors that are expected when one side closes or resets the connection.
 func isConnTeardown(err error) bool {
 	return errors.Is(err, io.EOF) ||
+		errors.Is(err, io.ErrClosedPipe) ||
 		errors.Is(err, net.ErrClosed) ||
 		errors.Is(err, syscall.ECONNRESET) ||
 		errors.Is(err, syscall.EPIPE)
