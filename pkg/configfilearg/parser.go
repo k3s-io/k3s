@@ -343,6 +343,9 @@ func readConfigFileData(file string) ([]byte, error) {
 			return nil, fmt.Errorf("failed to read http config %s: %w", file, err)
 		}
 		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("failed to read http config %s: %s", file, resp.Status)
+		}
 		return io.ReadAll(resp.Body)
 	default:
 		return os.ReadFile(file)
