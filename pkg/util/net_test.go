@@ -1,8 +1,10 @@
 package util
 
 import (
+	"context"
 	"net"
 	"reflect"
+	"sync"
 	"testing"
 )
 
@@ -111,4 +113,33 @@ func Test_UnitParsePortProtocols(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMultiListenerCloseIsIdempotent(t *testing.T) {
+	ln, err := ListenWithLoopback(context.Background(), "127.0.0.1", "0")
+	if err != nil {
+		t.Fatalf("ListenWithLoopback: %v", err)
+	}
+	if _, ok := ln.(*multiListener); !ok {
+		t.Fatalf("ListenWithLoopback returned %T, want *multiListener", ln)
+	}
+
+	if err := ln.Close(); err != nil {
+		t.Fatalf("first Close: %v", err)
+	}
+	if err := ln.Close(); err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := ln.Close(); err != nil {
+				t.Errorf("concurrent Close: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
 }
