@@ -15,6 +15,7 @@ A non-exhaustive list of k3s adopters is provided below.  To add your company to
 - [Sophotech](https://sopho.tech)
 - [Project Bluefin](https://projectbluefin.io) - for CI/CD and as a base for [Bluefin Server](https://projectbluefin.io/server/)
 - [EmberNet](https://embernet.ai) - K3s runs on every plant site of its industrial edge platform, managed from one console with live OS updates and no inbound ports
+- [ZAP CLOUD](https://zapcloud.dev) - managed Kubernetes and managed PostgreSQL in Canada and Germany, running on k3s
 
 
 **_Other Projects_** - While the above list provides a number of official adopters, k3s' compact and simple nature provides a clean base for other projects to build off of, or to embed.  Some such projects are listed below:
