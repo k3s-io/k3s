@@ -1,6 +1,7 @@
 package util
 
 import (
+	"maps"
 	"reflect"
 	"testing"
 )
@@ -242,12 +243,60 @@ func Test_UnitGetArgs(t *testing.T) {
 				"--ccc=C",
 			},
 		},
+		{
+			name: "Mixed repeated args use the default only on the first occurrence",
+			args: args{
+				argsMap: map[string]string{"a": "A", "b": "B"},
+				extraArgs: []string{
+					"a=X", "--a+=Y", "a-=Z",
+					"b+=C", "b+=D", "b-=E", "b-=F", "b=G",
+				},
+			},
+			want: []string{
+				"--a=Z", "--a=X", "--a=Y",
+				"--b=F", "--b=E", "--b=B", "--b=C", "--b=D", "--b=G",
+			},
+		},
+		{
+			name: "Initial keys with and without leading hyphens remain distinct",
+			args: args{
+				argsMap:   map[string]string{"--a": "A", "a": "B"},
+				extraArgs: []string{"--a=C"},
+			},
+			want: []string{"--a=A", "--a=C"},
+		},
+		{
+			name: "Prefix and suffix without defaults",
+			args: args{extraArgs: []string{"a+=X", "a-=Y"}},
+			want: []string{"--a=Y", "--a=X"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := GetArgs(tt.args.argsMap, tt.args.extraArgs); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("GetArgs() = %+v\nWant = %+v", got, tt.want)
+			initial := maps.Clone(tt.args.argsMap)
+			for call := 1; call <= 2; call++ {
+				if got := GetArgs(tt.args.argsMap, tt.args.extraArgs); !reflect.DeepEqual(got, tt.want) {
+					t.Errorf("GetArgs() call %d = %v, want %v", call, got, tt.want)
+				}
+			}
+			if !maps.Equal(tt.args.argsMap, initial) {
+				t.Errorf("GetArgs() changed initial args from %v to %v", initial, tt.args.argsMap)
 			}
 		})
+	}
+}
+
+func Test_UnitGetArgsConcurrent(t *testing.T) {
+	initial := map[string]string{"a": "A"}
+	override := make(chan []string)
+	go func() {
+		override <- GetArgs(initial, []string{"a=B"})
+	}()
+
+	if got := GetArgs(initial, nil); !reflect.DeepEqual(got, []string{"--a=A"}) {
+		t.Errorf("GetArgs() with defaults = %v, want [--a=A]", got)
+	}
+	if got := <-override; !reflect.DeepEqual(got, []string{"--a=B"}) {
+		t.Errorf("GetArgs() with override = %v, want [--a=B]", got)
 	}
 }

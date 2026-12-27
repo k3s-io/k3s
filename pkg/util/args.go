@@ -37,43 +37,27 @@ func GetArgs(initialArgs map[string]string, extraArgs []string) []string {
 			value = splitArg[1]
 		}
 
-		// After the first iteration, initial args will be empty when handling
-		// duplicate arguments as they will form part of existingValues
 		cleanedArg := strings.TrimRight(arg, "-+")
-		initialValue, initialValueExists := initialArgs[cleanedArg]
-		existingValues, existingValuesFound := multiArgs[cleanedArg]
-
-		newValues := make([]string, 0)
-		if strings.HasSuffix(arg, "+") { // Append value to initial args
-			if initialValueExists {
-				newValues = append(newValues, initialValue)
+		values, found := multiArgs[cleanedArg]
+		// Keep the default only if the first occurrence ends in + or -.
+		if !found && cleanedArg != arg {
+			if initialValue, ok := initialArgs[cleanedArg]; ok {
+				values = append(values, initialValue)
 			}
-			if existingValuesFound {
-				newValues = append(newValues, existingValues...)
-			}
-			newValues = append(newValues, value)
-		} else if strings.HasSuffix(arg, "-") { // Prepend value to initial args
-			newValues = append(newValues, value)
-			if initialValueExists {
-				newValues = append(newValues, initialValue)
-			}
-			if existingValuesFound {
-				newValues = append(newValues, existingValues...)
-			}
-		} else { // Append value ignoring initial args
-			if existingValuesFound {
-				newValues = append(newValues, existingValues...)
-			}
-			newValues = append(newValues, value)
 		}
 
-		delete(initialArgs, cleanedArg)
-		multiArgs[cleanedArg] = newValues
+		if strings.HasSuffix(arg, "-") {
+			multiArgs[cleanedArg] = slices.Insert(values, 0, value)
+		} else {
+			multiArgs[cleanedArg] = append(values, value)
+		}
 	}
 
 	// Add any remaining initial args to the map
 	for arg, value := range initialArgs {
-		multiArgs[arg] = []string{value}
+		if _, found := multiArgs[arg]; !found {
+			multiArgs[arg] = []string{value}
+		}
 	}
 
 	// Get args so we can output them sorted whilst preserving the order of
