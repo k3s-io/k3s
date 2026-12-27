@@ -17,7 +17,7 @@ func ArgValue(searchArg string, extraArgs []string) (string, bool) {
 			return "", true
 		}
 		// arg is = joined flag-value pair
-		if k, v, ok := strings.Cut(unsplitArg, "="); ok && k == searchArg && len(v) > 0 {
+		if k, v, ok := strings.Cut(unsplitArg, "="); ok && k == searchArg {
 			return v, true
 		}
 	}
