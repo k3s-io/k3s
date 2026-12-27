@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sirupsen/logrus"
@@ -367,6 +368,8 @@ type multiListener struct {
 	listeners []net.Listener
 	closing   chan struct{}
 	conns     chan acceptRes
+	closeOnce sync.Once
+	closeErr  error
 }
 
 type acceptRes struct {
@@ -426,17 +429,21 @@ func (ml *multiListener) Addr() net.Addr {
 	return ml.listeners[0].Addr()
 }
 
-// Close closes all the listeners
+// Close closes all the listeners. Repeated or concurrent calls are safe and
+// return the result of the first close.
 func (ml *multiListener) Close() error {
-	close(ml.closing)
-	var errs []error
-	for i := range ml.listeners {
-		err := ml.listeners[i].Close()
-		if err != nil {
-			errs = append(errs, err)
+	ml.closeOnce.Do(func() {
+		close(ml.closing)
+		var errs []error
+		for i := range ml.listeners {
+			err := ml.listeners[i].Close()
+			if err != nil {
+				errs = append(errs, err)
+			}
 		}
-	}
-	return errors.Join(errs...)
+		ml.closeErr = errors.Join(errs...)
+	})
+	return ml.closeErr
 }
 
 // Accept returns a Conn/err pair from one of the waiting listeners
