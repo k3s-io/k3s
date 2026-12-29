@@ -63,18 +63,6 @@ func StartK3sCluster(nodes []e2e.VagrantNode, serverYAML string, agentYAML strin
 	return nil
 }
 
-func KillDocker(nodes []e2e.VagrantNode) error {
-	for _, node := range nodes {
-		if _, err := node.RunCmdOnNode("sh -c 'docker ps -qa | xargs -r docker rm -fv'"); err != nil {
-			return err
-		}
-		if _, err := node.RunCmdOnNode("systemctl restart containerd docker"); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 var _ = ReportAfterEach(e2e.GenReport)
 
 var _ = BeforeSuite(func() {
@@ -373,46 +361,6 @@ var _ = Describe("Various Startup Configurations", Ordered, func() {
 			Expect(err).NotTo(HaveOccurred())
 		})
 	})
-	Context("Verify CRI-Dockerd", func() {
-		It("Starts K3s with no issues", func() {
-			dockerYAML := "docker: true"
-			err := StartK3sCluster(tc.AllNodes(), dockerYAML, dockerYAML)
-			Expect(err).NotTo(HaveOccurred(), e2e.GetVagrantLog(err))
-
-			By("CLUSTER CONFIG")
-			By("OS:" + *nodeOS)
-			By(tc.Status())
-			tc.KubeconfigFile, err = e2e.GenKubeconfigFile(tc.Servers[0].Name)
-			Expect(err).NotTo(HaveOccurred())
-		})
-
-		It("Checks node and pod status", func() {
-			By("Fetching node status")
-			Eventually(func() error {
-				return tests.NodesReady(tc.KubeconfigFile, e2e.VagrantSlice(tc.AllNodes()))
-			}, "360s", "5s").Should(Succeed())
-			Eventually(func() error {
-				return tests.AllPodsUp(tc.KubeconfigFile, "kube-system")
-			}, "360s", "5s").Should(Succeed())
-			Eventually(func() error {
-				return tests.CheckDefaultDeployments(tc.KubeconfigFile)
-			}, "300s", "10s").Should(Succeed())
-			e2e.DumpPods(tc.KubeconfigFile)
-		})
-
-		It("Exec a command in a pod", func() {
-			cmd := "kubectl exec -n kube-system deploy/traefik -- pwd"
-			_, err := tests.RunCommand(cmd)
-			Expect(err).NotTo(HaveOccurred())
-		})
-
-		It("Kills the cluster", func() {
-			err := e2e.KillK3sCluster(tc.AllNodes())
-			Expect(err).NotTo(HaveOccurred())
-			err = KillDocker(tc.AllNodes())
-			Expect(err).NotTo(HaveOccurred())
-		})
-	})
 })
 
 var failed bool
@@ -425,7 +373,6 @@ var _ = AfterSuite(func() {
 		AddReportEntry("config", e2e.GetConfig(tc.AllNodes()))
 		AddReportEntry("pods", e2e.DescribePods(tc.KubeconfigFile))
 		Expect(e2e.SaveJournalLogs(tc.AllNodes())).To(Succeed())
-		Expect(e2e.SaveDocker(tc.AllNodes())).To(Succeed())
 		Expect(e2e.TailPodLogs(50, tc.AllNodes())).To(Succeed())
 		Expect(e2e.SaveNetwork(tc.AllNodes())).To(Succeed())
 		Expect(e2e.SaveKernel(tc.AllNodes())).To(Succeed())

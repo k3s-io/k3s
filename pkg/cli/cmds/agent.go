@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 
 	"github.com/k3s-io/k3s/pkg/version"
+	"github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v2"
 )
 
@@ -29,7 +30,6 @@ type Agent struct {
 	NodeName                 string
 	PauseImage               string
 	Snapshotter              string
-	Docker                   bool
 	ContainerdNoDefault      bool
 	ContainerdNonrootDevices bool
 	ContainerRuntimeEndpoint string
@@ -124,14 +124,21 @@ var (
 		EnvVars:     []string{version.ProgramUpper + "_LB_SERVER_PORT"},
 		Value:       6444,
 	}
+	// DockerFlag is retained only to warn that it is ignored; embedded cri-dockerd was removed in v1.39.
 	DockerFlag = &cli.BoolFlag{
-		Name:        "docker",
-		Usage:       "(agent/runtime) (deprecated) Use cri-dockerd instead of containerd. Will be removed in v1.39",
-		Destination: &AgentConfig.Docker,
+		Name:   "docker",
+		Usage:  "(agent/runtime) (removed) Embedded cri-dockerd has been removed; use --container-runtime-endpoint with an externally managed cri-dockerd",
+		Hidden: true,
+		Action: func(_ *cli.Context, enabled bool) error {
+			if enabled {
+				logrus.Warn("--docker is no longer supported and will be ignored: embedded cri-dockerd was removed in v1.39; to keep using docker, install cri-dockerd separately and use --container-runtime-endpoint=unix:///run/cri-dockerd.sock")
+			}
+			return nil
+		},
 	}
 	CRIEndpointFlag = &cli.StringFlag{
 		Name:        "container-runtime-endpoint",
-		Usage:       "(agent/runtime) Disable embedded containerd and use the CRI socket at the given path; when used with --docker this sets the docker socket path",
+		Usage:       "(agent/runtime) Disable embedded containerd and use the CRI socket at the given path",
 		Destination: &AgentConfig.ContainerRuntimeEndpoint,
 	}
 	DefaultRuntimeFlag = &cli.StringFlag{
@@ -158,7 +165,7 @@ var (
 	}
 	PauseImageFlag = &cli.StringFlag{
 		Name:        "pause-image",
-		Usage:       "(agent/runtime) Customized pause image for containerd or docker sandbox",
+		Usage:       "(agent/runtime) Customized pause image for containerd sandbox",
 		Destination: &AgentConfig.PauseImage,
 		Value:       "rancher/mirrored-pause:3.10.2",
 	}
