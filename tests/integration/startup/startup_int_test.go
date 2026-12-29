@@ -140,6 +140,28 @@ var _ = Describe("startup tests", Ordered, func() {
 			Expect(testutil.K3sCleanup(-1, "")).To(Succeed())
 		})
 	})
+	When("a server is started with the removed docker flag", func() {
+		It("is created with the docker flag", func() {
+			var err error
+			startupServerArgs = []string{"--docker"}
+			startupServer, err = testutil.K3sStartServer(startupServerArgs...)
+			Expect(err).NotTo(HaveOccurred())
+		})
+		It("warns that the flag is ignored", func() {
+			Eventually(func() (bool, error) {
+				return testutil.SearchK3sLog(startupServer, "--docker is no longer supported and will be ignored")
+			}, "30s", "2s").Should(BeTrue())
+		})
+		It("has the default pods deployed", func() {
+			Eventually(func() error {
+				return tests.CheckDefaultDeployments(testutil.DefaultConfig)
+			}, "120s", "5s").Should(Succeed())
+		})
+		It("cleans up", func() {
+			Expect(testutil.K3sKillServer(startupServer)).To(Succeed())
+			Expect(testutil.K3sCleanup(-1, "")).To(Succeed())
+		})
+	})
 	When("a server without traefik is created", func() {
 		It("is created with disable arguments", func() {
 			var err error

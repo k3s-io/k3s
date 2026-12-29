@@ -361,6 +361,53 @@ var _ = Describe("Various Startup Configurations", Ordered, func() {
 			Expect(err).NotTo(HaveOccurred())
 		})
 	})
+	Context("Verify external cri-dockerd", func() {
+		It("Starts K3s with no issues", func() {
+			criDockerdYAML := "container-runtime-endpoint: unix:///run/cri-dockerd.sock"
+			err := StartK3sCluster(tc.AllNodes(), criDockerdYAML, criDockerdYAML)
+			Expect(err).NotTo(HaveOccurred(), e2e.GetVagrantLog(err))
+
+			By("CLUSTER CONFIG")
+			By("OS:" + *nodeOS)
+			By(tc.Status())
+			tc.KubeconfigFile, err = e2e.GenKubeconfigFile(tc.Servers[0].Name)
+			Expect(err).NotTo(HaveOccurred())
+		})
+
+		It("Checks node and pod status", func() {
+			By("Fetching node status")
+			Eventually(func() error {
+				return tests.NodesReady(tc.KubeconfigFile, e2e.VagrantSlice(tc.AllNodes()))
+			}, "360s", "5s").Should(Succeed())
+			Eventually(func() error {
+				return tests.AllPodsUp(tc.KubeconfigFile, "kube-system")
+			}, "360s", "5s").Should(Succeed())
+			Eventually(func() error {
+				return tests.CheckDefaultDeployments(tc.KubeconfigFile)
+			}, "300s", "10s").Should(Succeed())
+			e2e.DumpPods(tc.KubeconfigFile)
+		})
+
+		It("Uses docker as the container runtime", func() {
+			nodes, err := tests.ParseNodes(tc.KubeconfigFile)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(nodes).To(HaveLen(len(tc.AllNodes())))
+			for _, node := range nodes {
+				Expect(node.Status.NodeInfo.ContainerRuntimeVersion).To(HavePrefix("docker://"), node.Name)
+			}
+		})
+
+		It("Exec a command in a pod", func() {
+			cmd := "kubectl exec -n kube-system deploy/traefik -- pwd"
+			_, err := tests.RunCommand(cmd)
+			Expect(err).NotTo(HaveOccurred())
+		})
+
+		It("Kills the cluster", func() {
+			err := e2e.KillK3sCluster(tc.AllNodes())
+			Expect(err).NotTo(HaveOccurred())
+		})
+	})
 })
 
 var failed bool

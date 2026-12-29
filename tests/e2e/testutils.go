@@ -454,7 +454,7 @@ func (v VagrantNode) TailPodLogs(lines int) (string, error) {
 }
 
 func (v VagrantNode) GetJournalLogs() (string, error) {
-	cmd := "journalctl -u k3s* --no-pager"
+	cmd := "journalctl -u k3s* -u cri-docker -u docker --no-pager"
 	return v.RunCmdOnNode(cmd)
 }
 
