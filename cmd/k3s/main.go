@@ -103,13 +103,15 @@ func findDebug(args []string) bool {
 	if debug {
 		return debug
 	}
-	fs := pflag.NewFlagSet("debug-set", pflag.ContinueOnError)
-	fs.ParseErrorsWhitelist.UnknownFlags = true
-	fs.SetOutput(io.Discard)
-	fs.BoolVarP(&debug, "debug", "", false, "(logging) Turn on debug logs")
-	fs.Parse(args)
-	if debug {
-		return debug
+	if cliArgs := k3sCLIArgs(args); len(cliArgs) > 0 {
+		fs := pflag.NewFlagSet("debug-set", pflag.ContinueOnError)
+		fs.ParseErrorsWhitelist.UnknownFlags = true
+		fs.SetOutput(io.Discard)
+		fs.BoolVarP(&debug, "debug", "", false, "(logging) Turn on debug logs")
+		fs.Parse(cliArgs)
+		if debug {
+			return debug
+		}
 	}
 	debug, _ = strconv.ParseBool(configfilearg.MustFindString(args, "debug", externalCLIActions...))
 	return debug
@@ -120,24 +122,50 @@ func findDebug(args []string) bool {
 // k3s is being run as root or not.
 func findDataDir(args []string) string {
 	dataDir := os.Getenv(version.ProgramUpper + "_DATA_DIR")
-	if dataDir != "" {
-		return dataDir
+	if dataDir == "" {
+		if cliArgs := k3sCLIArgs(args); len(cliArgs) > 0 {
+			fs := pflag.NewFlagSet("data-dir-set", pflag.ContinueOnError)
+			fs.ParseErrorsWhitelist.UnknownFlags = true
+			fs.SetOutput(io.Discard)
+			fs.StringVarP(&dataDir, "data-dir", "d", "", "Data directory")
+			fs.Parse(cliArgs)
+		}
 	}
-	fs := pflag.NewFlagSet("data-dir-set", pflag.ContinueOnError)
-	fs.ParseErrorsWhitelist.UnknownFlags = true
-	fs.SetOutput(io.Discard)
-	fs.StringVarP(&dataDir, "data-dir", "d", "", "Data directory")
-	fs.Parse(args)
-	if dataDir != "" {
-		return dataDir
+	if dataDir == "" {
+		dataDir = configfilearg.MustFindString(args, "data-dir", externalCLIActions...)
 	}
-	dataDir = configfilearg.MustFindString(args, "data-dir", externalCLIActions...)
 	if d, err := datadir.Resolve(dataDir); err == nil {
 		dataDir = d
 	} else {
 		logrus.Warnf("Failed to resolve user home directory: %s", err)
 	}
 	return dataDir
+}
+
+// k3sCLIArgs returns the portion of args that k3s itself should parse for flags,
+// truncating at the external CLI binary (kubectl, crictl, ctr) if present.
+// External CLI binaries skip k3s flag parsing, so their arguments must not be
+// interpreted as k3s flags. If k3s is invoked directly via a symlink alias to an
+// external CLI binary, an empty slice is returned.
+func k3sCLIArgs(args []string) []string {
+	if len(args) == 0 {
+		return args
+	}
+	if slices.Contains(externalCLIActions, filepath.Base(args[0])) {
+		return nil
+	}
+	for i := 1; i < len(args); i++ {
+		if slices.Contains(externalCLIActions, filepath.Base(args[i])) {
+			return args[:i]
+		}
+		// Skip the value of app-level flags that take a separate argument, so that
+		// an external CLI name used as a flag value is not mistaken for a subcommand.
+		switch args[i] {
+		case "-d", "--data-dir":
+			i++
+		}
+	}
+	return args
 }
 
 // findPreferBundledBin searches for prefer-bundled-bin from the config file, then CLI args.
