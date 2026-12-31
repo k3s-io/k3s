@@ -147,8 +147,11 @@ quote_indent() {
 }
 
 # --- escape most punctuation characters, except quotes, forward slash, and space ---
+# --- quoted text goes on a line of its own, where only $, ` and \ in double quotes are escaped ---
 escape() {
-    printf '%s' "$@" | sed -e 's/\([][!#$%&()*;<=>?\_`{|}]\)/\\\1/g;'
+    printf '%s' "$@" | tr '\n' ' ' | sed -E "s/'[^']*'|\"[^\"]*\"/\n&\n/g" |
+        sed -e "/^'/b" -e '/^"/s/[$`\]/\\&/g' -e '/^"/b' -e 's/\([][!#$%&()*;<=>?\_`{|}]\)/\\\1/g' |
+        tr -d '\n'
 }
 
 # --- escape double quotes ---
