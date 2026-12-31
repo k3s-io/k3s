@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -538,7 +539,8 @@ func (k *k3s) newDaemonSet(svc *core.Service) (*apps.DaemonSet, error) {
 	if err != nil {
 		return nil, err
 	}
-	sourceRanges := strings.Join(sourceRangesSet.StringSlice(), ",")
+	// The set is unordered; sort so that the DaemonSet does not change every time it is generated.
+	sourceRanges := strings.Join(slices.Sorted(maps.Keys(sourceRangesSet)), ",")
 	securityContext := &core.PodSecurityContext{}
 
 	for _, ipFamily := range svc.Spec.IPFamilies {

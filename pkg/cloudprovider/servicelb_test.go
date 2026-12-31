@@ -4,6 +4,7 @@ import (
 	"context"
 	"math/rand"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/rancher/wrangler/v3/pkg/generic"
@@ -595,5 +596,36 @@ func Test_UnitK3s_BlockedPorts(t *testing.T) {
 				t.Errorf("getStatus() ingress = %+v, want none", status.Ingress)
 			}
 		})
+	}
+}
+
+// Test_UnitK3s_DaemonSetSourceRangesOrder confirms that the source ranges are always written to the
+// DaemonSet in the same order, as any change to the pod template causes the ServiceLB pods to be replaced.
+func Test_UnitK3s_DaemonSetSourceRangesOrder(t *testing.T) {
+	nodeIndexer := cache.NewIndexer(cache.MetaNamespaceKeyFunc, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc})
+	k := &k3s{
+		Config:    Config{LBEnabled: true, LBNamespace: DefaultLBNS},
+		nodeCache: generic.NewNonNamespacedCache[*core.Node](nodeIndexer, core.Resource("nodes")),
+	}
+	svc := &core.Service{
+		ObjectMeta: meta.ObjectMeta{Name: "test-service", Namespace: "default", UID: types.UID("0123456789abcdef")},
+		Spec: core.ServiceSpec{
+			Type:                     core.ServiceTypeLoadBalancer,
+			IPFamilies:               []core.IPFamily{core.IPv4Protocol, core.IPv6Protocol},
+			LoadBalancerSourceRanges: []string{"192.168.0.0/16", "2001:db8::/32", "10.0.0.0/8", "172.16.0.0/12"},
+			Ports:                    []core.ServicePort{{Port: 80, Protocol: core.ProtocolTCP}},
+		},
+	}
+	want := core.EnvVar{Name: "SRC_RANGES", Value: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,2001:db8::/32"}
+
+	// repeat, as an unsorted list may still be in the wanted order by chance
+	for range 20 {
+		ds, err := k.newDaemonSet(svc)
+		if err != nil {
+			t.Fatalf("newDaemonSet() error = %v", err)
+		}
+		if env := ds.Spec.Template.Spec.Containers[0].Env; !slices.Contains(env, want) {
+			t.Fatalf("newDaemonSet() env = %+v\nWant = %+v", env, want)
+		}
 	}
 }
