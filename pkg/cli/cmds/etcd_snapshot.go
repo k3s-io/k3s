@@ -1,6 +1,7 @@
 package cmds
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/k3s-io/k3s/pkg/version"
@@ -212,4 +213,21 @@ func NewEtcdSnapshotCommands(deleteFunc, listFunc, pruneFunc, saveFunc func(ctx 
 		},
 		Flags: EtcdSnapshotFlags,
 	}
+}
+
+// ValidateEtcdSnapshotOptions rejects snapshot option values that would
+// otherwise be silently treated as "pruning disabled" or expire immediately.
+func ValidateEtcdSnapshotOptions(retentionSet bool, cfg *Server) error {
+	if retentionSet && cfg.EtcdSnapshotRetention < 0 {
+		return fmt.Errorf("etcd-snapshot-retention must not be negative, got %d", cfg.EtcdSnapshotRetention)
+	}
+	if cfg.EtcdS3 {
+		if cfg.EtcdS3Timeout <= 0 {
+			return fmt.Errorf("etcd-s3-timeout must be greater than 0s, got %s", cfg.EtcdS3Timeout)
+		}
+		if cfg.EtcdS3Retention < 0 {
+			return fmt.Errorf("etcd-s3-retention must not be negative, got %d", cfg.EtcdS3Retention)
+		}
+	}
+	return nil
 }
