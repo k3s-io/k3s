@@ -36,6 +36,10 @@ func commandSetup(app *cli.Context, cfg *cmds.Server) (*etcd.SnapshotRequest, *c
 	// database credentials or other secrets.
 	proctitle.SetProcTitle(os.Args[0] + " etcd-snapshot")
 
+	if err := cmds.ValidateEtcdSnapshotOptions(app.IsSet("etcd-snapshot-retention"), cfg); err != nil {
+		return nil, nil, err
+	}
+
 	sr := &etcd.SnapshotRequest{}
 	// Operation and name are set by the command handler.
 	// Compression, dir, and retention take the server defaults if not overridden on the CLI.

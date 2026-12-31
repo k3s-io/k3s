@@ -223,6 +223,9 @@ func run(app *cli.Context, cfg *cmds.Server, leaderControllers server.CustomCont
 		if cfg.EtcdSnapshotReconcile <= 0 {
 			return errors.New("etcd-snapshot-reconcile-interval must be greater than 0s")
 		}
+		if cfg.EtcdSnapshotRetention < 0 {
+			return errors.New("etcd-snapshot-retention must not be negative")
+		}
 		serverConfig.ControlConfig.EtcdSnapshotCompress = cfg.EtcdSnapshotCompress
 		serverConfig.ControlConfig.EtcdSnapshotName = cfg.EtcdSnapshotName
 		serverConfig.ControlConfig.EtcdSnapshotCron = cfg.EtcdSnapshotCron
@@ -257,6 +260,9 @@ func run(app *cli.Context, cfg *cmds.Server, leaderControllers server.CustomCont
 		if cfg.EtcdS3 {
 			if cfg.EtcdS3Timeout <= 0 {
 				return errors.New("etcd-s3-timeout must be greater than 0s")
+			}
+			if cfg.EtcdS3Retention < 0 {
+				return errors.New("etcd-s3-retention must not be negative")
 			}
 			// set default s3 retention from local snapshot retention
 			// preserves legacy behavior of local snapshot retention also affecting s3
