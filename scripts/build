@@ -14,7 +14,6 @@ PKG_K8S_BASE="k8s.io/component-base"
 PKG_K8S_CLIENT="k8s.io/client-go/pkg"
 PKG_CNI_PLUGINS="github.com/containernetworking/plugins"
 PKG_KUBE_ROUTER="github.com/cloudnativelabs/kube-router/v2"
-PKG_CRI_DOCKERD="github.com/Mirantis/cri-dockerd"
 PKG_ETCD="go.etcd.io/etcd"
 PKG_HELM_CONTROLLER="github.com/k3s-io/helm-controller"
 
@@ -47,10 +46,6 @@ VERSIONFLAGS="
 
     -X ${PKG_KUBE_ROUTER}/pkg/version.Version=${VERSION_KUBE_ROUTER}
     -X ${PKG_KUBE_ROUTER}/pkg/version.BuildDate=${buildDate}
-
-    -X ${PKG_CRI_DOCKERD}/cmd/version.Version=${VERSION_CRI_DOCKERD}
-    -X ${PKG_CRI_DOCKERD}/cmd/version.GitCommit=HEAD
-    -X ${PKG_CRI_DOCKERD}/cmd/version.BuildTime=${buildDate}
 
     -X ${PKG_ETCD}/api/v3/version.GitSHA=HEAD
     
@@ -107,8 +102,6 @@ case ${OS} in
     fi
     ;;
   windows)
-    TAGS="$TAGS no_cri_dockerd"
-
     if [ "$STATIC_BUILD" == "true" ]; then
       STATIC=$'\n-extldflags \'-static -lpthread\'\n'
       TAGS="$TAGS static_build"

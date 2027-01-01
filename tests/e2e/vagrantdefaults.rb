@@ -205,3 +205,24 @@ def dockerInstall(vm)
     vm.provision "shell", inline: "dnf install -y docker-ce"
   end
 end
+
+# cri-dockerd 0.4.11 speaks Docker API 1.44, the minimum Docker 29 accepts; bump it if Docker raises that floor.
+def criDockerdInstall(vm, version = "0.4.11")
+  vm.provision "Install cri-dockerd", type: "shell", inline: <<~SHELL
+    set -e
+    case $(uname -m) in x86_64) ARCH=amd64;; aarch64) ARCH=arm64;; esac
+    curl -sfL https://github.com/Mirantis/cri-dockerd/releases/download/v#{version}/cri-dockerd-#{version}.${ARCH}.tgz | tar -xz -C /tmp
+    install -m 0755 /tmp/cri-dockerd/cri-dockerd /usr/local/bin/cri-dockerd
+    for unit in cri-docker.service cri-docker.socket; do
+      curl -sfL -o /etc/systemd/system/$unit https://raw.githubusercontent.com/Mirantis/cri-dockerd/v#{version}/packaging/systemd/$unit
+    done
+    mkdir -p /etc/systemd/system/cri-docker.service.d
+    cat > /etc/systemd/system/cri-docker.service.d/k3s.conf <<EOF
+    [Service]
+    ExecStart=
+    ExecStart=/usr/local/bin/cri-dockerd --container-runtime-endpoint fd:// --cni-bin-dir=/var/lib/rancher/k3s/data/cni --cni-conf-dir=/var/lib/rancher/k3s/agent/etc/cni/net.d --streaming-bind-addr=127.0.0.1
+    EOF
+    systemctl daemon-reload
+    systemctl enable --now cri-docker.socket
+  SHELL
+end

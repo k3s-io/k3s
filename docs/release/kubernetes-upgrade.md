@@ -176,7 +176,6 @@ SKIP_VALIDATE=1 make
 
 If you run into build issues, you may need to update other repos with forks of upstream components such as:
 - https://github.com/k3s-io/klog
-- https://github.com/k3s-io/cri-dockerd
 - https://github.com/k3s-io/containerd
 
 For these repos, you will need to build and push new tags and then update the go.mod with the new tags.

@@ -610,7 +610,6 @@ var ServerFlags = []cli.Flag{
 	NodeTaints,
 	ImageCredProvBinDirFlag,
 	ImageCredProvConfigFlag,
-	DockerFlag,
 	CRIEndpointFlag,
 	DefaultRuntimeFlag,
 	ImageServiceEndpointFlag,
@@ -664,6 +663,7 @@ var ServerFlags = []cli.Flag{
 
 	// Hidden/Deprecated flags below
 
+	DockerFlag,
 	&cli.BoolFlag{
 		Name:        "disable-agent",
 		Usage:       "Do not run a local agent and register a local kubelet",

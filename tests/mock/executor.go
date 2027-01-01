@@ -203,20 +203,6 @@ func (mr *ExecutorMockRecorder) CurrentETCDOptions() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CurrentETCDOptions", reflect.TypeOf((*Executor)(nil).CurrentETCDOptions))
 }
 
-// Docker mocks base method.
-func (m *Executor) Docker(ctx context.Context, node *config.Node) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Docker", ctx, node)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Docker indicates an expected call of Docker.
-func (mr *ExecutorMockRecorder) Docker(ctx, node any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Docker", reflect.TypeOf((*Executor)(nil).Docker), ctx, node)
-}
-
 // ETCD mocks base method.
 func (m *Executor) ETCD(ctx context.Context, wg *sync.WaitGroup, args *executor.ETCDConfig, extraArgs []string, test executor.TestFunc) error {
 	m.ctrl.T.Helper()

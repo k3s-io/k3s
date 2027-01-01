@@ -454,7 +454,7 @@ func (v VagrantNode) TailPodLogs(lines int) (string, error) {
 }
 
 func (v VagrantNode) GetJournalLogs() (string, error) {
-	cmd := "journalctl -u k3s* --no-pager"
+	cmd := "journalctl -u k3s* -u cri-docker -u docker --no-pager"
 	return v.RunCmdOnNode(cmd)
 }
 
@@ -469,25 +469,6 @@ func TailJournalLogs(lines int, nodes []VagrantNode) string {
 		}
 	}
 	return logs.String()
-}
-
-func SaveDocker(nodes []VagrantNode) error {
-	cmd := "sh -xc 'docker ps -a --no-trunc; docker info; journalctl -u containerd -u docker'"
-	for _, node := range nodes {
-		logs, err := node.RunCmdOnNode(cmd)
-		if err != nil {
-			logs = fmt.Sprintf("** failed to list docker containers and logs for node %s: %v **", node, err)
-		}
-		lf, err := os.Create(node.Name + "-dockerlog.txt")
-		if err != nil {
-			return err
-		}
-		defer lf.Close()
-		if _, err := lf.Write([]byte(logs)); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func SaveKernel(nodes []VagrantNode) error {

@@ -29,12 +29,6 @@ func applyContainerdQoSClassConfigFileIfPresent(envInfo *cmds.Agent, containerdC
 	return nil
 }
 
-// applyCRIDockerdOSSpecificConfig sets windows-specific cri-dockerd config
-func applyCRIDockerdOSSpecificConfig(nodeConfig *config.Node) error {
-	nodeConfig.CRIDockerd.Address = "npipe:////.pipe/cri-dockerd"
-	return nil
-}
-
 // configureACL will configure an Access Control List for the specified file,
 // ensuring that only the LocalSystem and Administrators Group have access to the file contents
 func configureACL(file string) error {
