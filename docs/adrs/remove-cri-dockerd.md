@@ -33,15 +33,15 @@ The size gain is small and it is not the reason for this change, but it gives us
 ## Decision
 
 - We will remove the embedded cri-dockerd in v1.39, together with `pkg/agent/cridockerd` and the `Executor.Docker` method.
-- We will remove `--docker`. The flag is only kept hidden so we can warn the user: setting it (on the CLI or with `docker: true` in the config file) does nothing besides logging a warning telling the user to install cri-dockerd and use `--container-runtime-endpoint`, and K3s starts with the embedded containerd. The hidden flag will be deleted in the next minor, following [Deprecating and Removing Flags](deprecating-and-removing-flags.md).
+- We will remove `--docker`. The flag is only kept hidden so we can give a clear error: setting it (on the CLI or with `docker: true` in the config file) fails with a fatal error telling the user to install cri-dockerd and use `--container-runtime-endpoint`.
 - We will drop the `replace` directives for `docker/docker` and `go-connections`. `docker/docker` will resolve to `v28.5.2` like the rest of the graph, and `go-connections` leaves the graph.
 - We will remove the `no_cri_dockerd` build tag, the cri-dockerd version ldflags and `VERSION_CRI_DOCKERD` from the build scripts, and `k3s-io/cri-dockerd` is no longer part of the Kubernetes upgrade process.
 
-### Why the flag is ignored
+### Why a fatal error
 
 We skip the "hidden but working" step from the flag deprecation ADR. Keeping the flag working means keeping cri-dockerd embedded for another minor, with the fork and the Docker pins, which is the work we want to stop.
 
-We also don't fail with a fatal error. Most upgrades are automated, and a fatal error would leave the node down after the upgrade until someone fixes the config. Deleting the flag right away is not better: on the CLI it fails with a generic `flag provided but not defined` error, and in the config file it is skipped with a generic warning.
+We fail instead of ignoring the flag, because ignoring it would silently move the node to the embedded containerd: pods get recreated on another runtime and images that only existed in Docker are gone. Deleting the flag right away is not better either: on the CLI it fails with a generic `flag provided but not defined` error, and in the config file it is skipped with a generic warning, which is the same silent switch.
 
 Users can still run Docker with an external cri-dockerd and `--container-runtime-endpoint`, which already works today.
 
@@ -56,5 +56,5 @@ Good:
 Bad:
 - Users running with `--docker` need to install and manage cri-dockerd themselves and point K3s to it with `--container-runtime-endpoint` (e.g. `unix:///run/cri-dockerd.sock`). Things K3s used to pass to the embedded copy, like the CNI network plugin, pause image, CNI bin/conf dirs and streaming address, have to be configured on cri-dockerd directly.
 - K3s won't ask Docker for its cgroup driver anymore. The kubelet uses the driver reported by the runtime over CRI when supported, otherwise it falls back to `cgroupfs`, so a Docker daemon using the systemd driver needs `--kubelet-arg=cgroup-driver=systemd`.
-- Nodes using `--docker` will come back with the embedded containerd after upgrading to v1.39. Pods are recreated on containerd, and images that only existed in Docker (e.g. built locally) won't be there until the user moves to an external cri-dockerd.
+- Nodes using `--docker` will fail to start after upgrading to v1.39 until the config is changed. The error is clear, but it is still a breaking change for them, and automated upgrades will leave those nodes down.
 - Like any external CRI, the embedded registry mirror can't be used with cri-dockerd.

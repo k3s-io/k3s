@@ -4,8 +4,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/k3s-io/k3s/pkg/version"
 	"github.com/sirupsen/logrus"
+
+	"github.com/k3s-io/k3s/pkg/version"
 	"github.com/urfave/cli/v2"
 )
 
@@ -124,14 +125,14 @@ var (
 		EnvVars:     []string{version.ProgramUpper + "_LB_SERVER_PORT"},
 		Value:       6444,
 	}
-	// DockerFlag is retained only to warn that it is ignored; embedded cri-dockerd was removed in v1.39.
+	// DockerFlag is retained only to fail with a helpful message; embedded cri-dockerd was removed in v1.39.
 	DockerFlag = &cli.BoolFlag{
 		Name:   "docker",
 		Usage:  "(agent/runtime) (removed) Embedded cri-dockerd has been removed; use --container-runtime-endpoint with an externally managed cri-dockerd",
 		Hidden: true,
 		Action: func(_ *cli.Context, enabled bool) error {
 			if enabled {
-				logrus.Warn("--docker is no longer supported and will be ignored: embedded cri-dockerd was removed in v1.39; to keep using docker, install cri-dockerd separately and use --container-runtime-endpoint=unix:///run/cri-dockerd.sock")
+				logrus.Fatal("--docker is no longer supported: embedded cri-dockerd was removed in v1.39; install cri-dockerd separately and use --container-runtime-endpoint=unix:///run/cri-dockerd.sock")
 			}
 			return nil
 		},
